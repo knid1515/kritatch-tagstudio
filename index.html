@@ -448,11 +448,11 @@
               ครูกฤตัชญ์ แท็กสตูดิโอ
             </h1>
             <span id="headerPriceBadge" class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-red-700 text-white border border-gold-300/60 shadow-sm shrink-0">
-              เพียง 79฿
+              เริ่มต้น 69฿
             </span>
           </div>
           <p class="text-[11px] sm:text-xs text-slate-300 truncate">
-            Kritatch TagStudio • พวงกุญแจป้ายชื่อแฮนด์เมด • อะไหล่โลหะสีรุ้ง
+            Kritatch TagStudio • สายคล้องมือ 99฿ • พวงกุญแจ 79฿ • Tag กลม/รี 69฿
           </p>
         </div>
       </div>
@@ -616,13 +616,20 @@
             <button type="button" onclick="goStep(5)" id="pillStep5" class="step-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border border-navy-900/15 bg-cream-100 text-navy-900 transition">5. เสร็จสิ้น</button>
           </div>
 
-          <!-- STEP 1: Fabric Selection -->
+          <!-- STEP 1: Product Type & Fabric Selection -->
           <div id="stepPanel1" class="space-y-4">
             <div>
-              <h2 class="text-lg font-bold text-navy-900">1. เลือกสาย / ลายผ้า</h2>
-              <p class="text-xs text-slate-500">เลือกได้หลากหลาย ทั้งลายเสือ ลายคอร์กธรรมชาติ แคนวาส ผ้ายีนส์ และลายพราง (รายการที่หมดจะปิดไว้ชั่วคราว)</p>
+              <h2 class="text-lg font-bold text-navy-900">1. เลือกรูปแบบสินค้า & ลายผ้า</h2>
+              <p class="text-xs text-slate-500">เลือกประเภทงานที่ต้องการ (คล้องมือ 99฿ • พวงกุญแจ 79฿ • Tag กลม/รี 69฿) แล้วเลือกลายผ้าด้านล่าง</p>
             </div>
-            <div id="fabricGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+            <div>
+              <label class="block text-xs font-semibold text-navy-900 mb-2">รูปแบบสินค้า</label>
+              <div id="productTypeGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-navy-900 mb-2">เลือกสาย / ลายผ้า</label>
+              <div id="fabricGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+            </div>
             <div class="flex justify-end pt-2">
               <button type="button" onclick="goStep(2)" class="px-6 py-2.5 rounded-xl bg-navy-900 text-gold-300 font-semibold text-sm hover:bg-navy-800 transition shadow">
                 ถัดไป: ระบุชื่อ →
@@ -989,8 +996,20 @@
                 <input id="setShopName" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
               </div>
               <div>
-                <label class="block text-xs font-semibold text-navy-900 mb-1">ราคาต่อชิ้น (บาท)</label>
-                <input id="setUnitPrice" type="number" min="1" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+                <label class="block text-xs font-semibold text-navy-900 mb-1">ราคาพวงกุญแจป้ายชื่อ (บาท)</label>
+                <input id="setPriceKeychain" type="number" min="1" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-navy-900 mb-1">ราคาสายคล้องมือ (บาท)</label>
+                <input id="setPriceWrist" type="number" min="1" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-navy-900 mb-1">ราคา Tag ทรงกลม (บาท)</label>
+                <input id="setPriceTagRound" type="number" min="1" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-navy-900 mb-1">ราคา Tag ทรงรี (บาท)</label>
+                <input id="setPriceTagOval" type="number" min="1" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
               </div>
               <div>
                 <label class="block text-xs font-semibold text-navy-900 mb-1">ค่าจัดส่งพัสดุ (บาท)</label>
@@ -1138,9 +1157,32 @@
       5: { label: 'แพ็กส่ง & แจ้งเลขพัสดุ', short: 'จัดส่งแล้ว', color: 'bg-emerald-100 text-emerald-800 border-emerald-300', dot: '#059669' }
     };
 
+    const PRODUCT_TYPES = [
+      { id: 'keychain', name: 'พวงกุญแจป้ายชื่อ', short: 'พวงกุญแจ', icon: '🔑', desc: 'ทรงมาตรฐาน ยอดนิยม', priceKey: 'priceKeychain', defaultPrice: 79 },
+      { id: 'wrist', name: 'สายคล้องมือป้ายชื่อ', short: 'คล้องมือ', icon: '📿', desc: 'ห่วงคล้องข้อมือ จับถนัด', priceKey: 'priceWrist', defaultPrice: 99 },
+      { id: 'tag_round', name: 'Tag ป้ายชื่อ ทรงกลม', short: 'Tag กลม', icon: '⚪', desc: 'กะทัดรัด น่ารัก ห้อยกระเป๋า', priceKey: 'priceTagRound', defaultPrice: 69 },
+      { id: 'tag_oval', name: 'Tag ป้ายชื่อ ทรงรี', short: 'Tag รี', icon: '⬭', desc: 'โค้งมน พิมพ์ชื่อได้กำลังดี', priceKey: 'priceTagOval', defaultPrice: 69 }
+    ];
+
+    function getProductType(id) {
+      return PRODUCT_TYPES.find(p => p.id === id) || PRODUCT_TYPES[0];
+    }
+
+    function getProductPrice(typeId) {
+      const pt = getProductType(typeId);
+      const val = Number(settings && settings[pt.priceKey]);
+      if (!isNaN(val) && val > 0) return val;
+      if (typeId === 'keychain' && Number(settings && settings.unitPrice) > 0) return Number(settings.unitPrice);
+      return pt.defaultPrice;
+    }
+
     const DEFAULT_SETTINGS = {
       shopName: 'ครูกฤตัชญ์ แท็กสตูดิโอ',
       unitPrice: 79,
+      priceKeychain: 79,
+      priceWrist: 99,
+      priceTagRound: 69,
+      priceTagOval: 69,
       shippingFee: 40,
       phone: '0812345678',
       promptPay: '0812345678',
@@ -1166,6 +1208,7 @@
     let statusChartInstance = null;
 
     let design = {
+      productTypeId: 'keychain',
       fabricId: 'leopard',
       text: 'กฤตัชญ์',
       font: 'Kanit',
@@ -1213,8 +1256,8 @@
     function getHardware(id) { return HARDWARES.find(h => h.id === id) || HARDWARES[0]; }
     function getThreadName(hex) { return (THREAD_COLORS.find(t => t.id.toLowerCase() === String(hex).toLowerCase()) || {}).name || hex; }
 
-    function calcOrderTotals(qty, shippingType) {
-      const unit = Number(settings.unitPrice) || 79;
+    function calcOrderTotals(qty, shippingType, productTypeId = design.productTypeId) {
+      const unit = getProductPrice(productTypeId);
       const ship = shippingType === 'pickup' ? 0 : (Number(settings.shippingFee) || 0);
       const sub = unit * Math.max(1, Number(qty) || 1);
       return { unit, ship, sub, total: sub + ship };
@@ -1616,13 +1659,36 @@
     // ---------- CUSTOMER DESIGN RENDERING ----------
     function renderHeaderBranding() {
       document.getElementById('headerShopTitle').textContent = settings.shopName || DEFAULT_SETTINGS.shopName;
-      document.getElementById('headerPriceBadge').textContent = `เพียง ${settings.unitPrice}฿`;
-      document.getElementById('previewUnitPrice').textContent = `${settings.unitPrice}.-`;
+      const minP = Math.min(...PRODUCT_TYPES.map(p => getProductPrice(p.id)));
+      document.getElementById('headerPriceBadge').textContent = `เริ่มต้น ${minP}฿`;
+      document.getElementById('previewUnitPrice').textContent = `${getProductPrice(design.productTypeId)}.-`;
       const shipOpt = document.getElementById('shipFeeOption');
       if (shipOpt) shipOpt.textContent = `จัดส่งพัสดุทั่วประเทศ (+${settings.shippingFee}฿)`;
     }
 
     function renderCatalogGrids() {
+      // Product Types
+      const ptg = document.getElementById('productTypeGrid');
+      if (ptg) {
+        ptg.innerHTML = PRODUCT_TYPES.map(p => {
+          const active = design.productTypeId === p.id;
+          const price = getProductPrice(p.id);
+          return `
+            <button
+              type="button"
+              onclick="updateDesign('productTypeId','${p.id}')"
+              class="relative text-left rounded-2xl p-2.5 border-2 transition ${active ? 'border-gold-500 ring-2 ring-gold-300 bg-navy-900 text-white shadow-md' : 'border-slate-200 bg-white text-navy-900 hover:border-gold-400'}"
+            >
+              <div class="flex items-center justify-between gap-1 mb-1">
+                <span class="text-lg leading-none">${p.icon}</span>
+                <span class="text-xs font-bold px-2 py-0.5 rounded-full ${active ? 'bg-gold-500 text-navy-950' : 'bg-red-50 text-red-700 border border-red-200'}">${price}฿</span>
+              </div>
+              <div class="text-xs font-bold leading-tight">${escapeHtml(p.short)}</div>
+              <div class="text-[10px] ${active ? 'text-slate-300' : 'text-slate-500'} truncate">${escapeHtml(p.desc)}</div>
+            </button>
+          `;
+        }).join('');
+      }
       // Ensure current selected fabric/hardware is available if possible
       if (!stock.fabrics[design.fabricId]) {
         const avail = FABRICS.find(f => stock.fabrics[f.id]);
@@ -1788,8 +1854,64 @@
         borderCss = `box-shadow: inset 0 0 10px rgba(0,0,0,0.22), 0 8px 18px rgba(0,0,0,0.26);`;
       }
 
+      const pt = getProductType(design.productTypeId);
+      const previewPriceEl = document.getElementById('previewUnitPrice');
+      if (previewPriceEl) previewPriceEl.textContent = `${getProductPrice(design.productTypeId)}.-`;
+
       const mockup = document.getElementById('keychainMockup');
-      if (design.orientation === 'horizontal') {
+      if (design.productTypeId === 'tag_round') {
+        mockup.className = 'flex flex-col items-center transition-all duration-300';
+        mockup.innerHTML = `
+          <div class="${hw.ring} w-[34px] h-[34px] rounded-full -mb-3 shrink-0 z-10"></div>
+          <div class="${fabric.css} w-[160px] h-[160px] rounded-full flex items-center justify-center p-4 overflow-hidden relative" style="${borderCss}">
+            <div class="w-3.5 h-3.5 rounded-full bg-cream-100 border-2 border-black/30 absolute top-2.5 shadow-inner"></div>
+            <span class="embroidery-text font-bold text-center break-words leading-tight select-none" style="font-family:'${design.font}',sans-serif; color:${design.threadColor}; font-size:${Math.max(16, design.fontSize - 4)}px;">
+              ${escapeHtml(displayTxt)}
+            </span>
+          </div>
+        `;
+      } else if (design.productTypeId === 'tag_oval') {
+        mockup.className = 'flex items-center transition-all duration-300';
+        mockup.innerHTML = `
+          <div class="${fabric.css} w-[230px] sm:w-[255px] h-[112px] rounded-full flex items-center justify-center px-6 overflow-hidden relative" style="${borderCss}">
+            <div class="w-3.5 h-3.5 rounded-full bg-cream-100 border-2 border-black/30 absolute left-3 shadow-inner"></div>
+            <span class="embroidery-text font-bold text-center truncate select-none pl-2" style="font-family:'${design.font}',sans-serif; color:${design.threadColor}; font-size:${Math.max(16, design.fontSize - 2)}px;">
+              ${escapeHtml(displayTxt)}
+            </span>
+          </div>
+          <div class="${hw.ring} w-[36px] h-[36px] rounded-full -ml-3 shrink-0 z-10"></div>
+        `;
+      } else if (design.productTypeId === 'wrist') {
+        if (design.orientation === 'horizontal') {
+          mockup.className = 'flex items-center transition-all duration-300 -rotate-1';
+          mockup.innerHTML = `
+            <div class="${fabric.css} w-[250px] sm:w-[285px] h-[64px] rounded-l-full flex items-center justify-center pl-8 pr-4 overflow-hidden relative" style="${borderCss}">
+              <span class="embroidery-text font-bold truncate select-none" style="font-family:'${design.font}',sans-serif; color:${design.threadColor}; font-size:${Math.min(26, design.fontSize)}px;">
+                ${escapeHtml(displayTxt)}
+              </span>
+            </div>
+            <div class="${hw.cls} w-[28px] h-[68px] rounded-r-md flex flex-col justify-between py-2.5 items-center -ml-0.5 shrink-0">
+              <span class="w-2.5 h-2.5 rounded-full bg-white/35 border border-black/30"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-white/35 border border-black/30"></span>
+            </div>
+            <div class="${hw.ring} w-[50px] h-[50px] rounded-full -ml-2 shrink-0 bg-transparent"></div>
+          `;
+        } else {
+          mockup.className = 'flex flex-col items-center transition-all duration-300';
+          mockup.innerHTML = `
+            <div class="${hw.ring} w-[44px] h-[44px] rounded-full -mb-2 shrink-0"></div>
+            <div class="${hw.cls} h-[24px] w-[66px] rounded-t-md flex justify-between px-3 items-center -mb-0.5 z-10">
+              <span class="w-2.5 h-2.5 rounded-full bg-white/35 border border-black/30"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-white/35 border border-black/30"></span>
+            </div>
+            <div class="${fabric.css} w-[62px] h-[210px] rounded-b-full flex items-center justify-center py-4 overflow-hidden relative" style="${borderCss}">
+              <span class="embroidery-text font-bold whitespace-nowrap select-none" style="writing-mode: vertical-rl; transform: rotate(180deg); font-family:'${design.font}',sans-serif; color:${design.threadColor}; font-size:${Math.min(22, design.fontSize - 3)}px;">
+                ${escapeHtml(displayTxt)}
+              </span>
+            </div>
+          `;
+        }
+      } else if (design.orientation === 'horizontal') {
         mockup.className = 'flex items-center transition-all duration-300 -rotate-2';
         mockup.innerHTML = `
           <div class="${fabric.css} w-[235px] sm:w-[270px] h-[68px] rounded-l-md flex items-center justify-center px-4 overflow-hidden relative" style="${borderCss}">
@@ -1821,6 +1943,7 @@
 
       const borderText = design.borderStyle === 'overlock' ? 'โพ้งขอบ' : design.borderStyle === 'stitch' ? 'เย็บเดินเส้น' : 'ขอบเรียบ';
       document.getElementById('previewSpecChips').innerHTML = `
+        <span class="px-2.5 py-1 rounded-full bg-navy-900 text-gold-300 font-semibold">${pt.icon} ${escapeHtml(pt.name)} (${getProductPrice(pt.id)}฿)</span>
         <span class="px-2.5 py-1 rounded-full bg-cream-100 border border-gold-500/30 text-navy-900">🧵 ${escapeHtml(fabric.name)}</span>
         <span class="px-2.5 py-1 rounded-full bg-cream-100 border border-gold-500/30 text-navy-900">🔤 ${escapeHtml(design.font)}</span>
         <span class="px-2.5 py-1 rounded-full bg-cream-100 border border-gold-500/30 text-navy-900">✨ ด้าย${escapeHtml(getThreadName(design.threadColor))}</span>
@@ -1893,6 +2016,8 @@
         address,
         contact,
         shippingType: design.shippingType,
+        productTypeId: design.productTypeId,
+        productTypeName: getProductType(design.productTypeId).name,
         text: embText,
         fabricId: design.fabricId,
         font: design.font,
@@ -2543,7 +2668,10 @@
     // ---------- SETTINGS, CSV, JSON ----------
     function loadSettingsForm() {
       document.getElementById('setShopName').value = settings.shopName || '';
-      document.getElementById('setUnitPrice').value = settings.unitPrice;
+      document.getElementById('setPriceKeychain').value = getProductPrice('keychain');
+      document.getElementById('setPriceWrist').value = getProductPrice('wrist');
+      document.getElementById('setPriceTagRound').value = getProductPrice('tag_round');
+      document.getElementById('setPriceTagOval').value = getProductPrice('tag_oval');
       document.getElementById('setShippingFee').value = settings.shippingFee;
       document.getElementById('setPhone').value = String(settings.phone || '');
       document.getElementById('setPromptPay').value = String(settings.promptPay || '');
@@ -2557,7 +2685,11 @@
 
     function saveSettings() {
       settings.shopName = document.getElementById('setShopName').value.trim() || DEFAULT_SETTINGS.shopName;
-      settings.unitPrice = Math.max(1, Number(document.getElementById('setUnitPrice').value) || 79);
+      settings.priceKeychain = Math.max(1, Number(document.getElementById('setPriceKeychain').value) || 79);
+      settings.unitPrice = settings.priceKeychain;
+      settings.priceWrist = Math.max(1, Number(document.getElementById('setPriceWrist').value) || 99);
+      settings.priceTagRound = Math.max(1, Number(document.getElementById('setPriceTagRound').value) || 69);
+      settings.priceTagOval = Math.max(1, Number(document.getElementById('setPriceTagOval').value) || 69);
       settings.shippingFee = Math.max(0, Number(document.getElementById('setShippingFee').value) || 0);
       settings.phone = document.getElementById('setPhone').value.trim();
       settings.promptPay = document.getElementById('setPromptPay').value.trim();
