@@ -67,3 +67,10 @@
    - Execute as: **Me**
    - Who has access: **Anyone**
 6. คัดลอก **Web App URL** (`/exec`) ไปวางในเว็บแอป **ฝั่งเจ้าของร้าน (PIN `1234`) → ⚙️ ตั้งค่าร้านค้า → Google Apps Script Web App URL** แล้วกด **บันทึกการตั้งค่า**
+
+---
+
+## การแยกหน้าใช้งาน (ลูกค้า vs เจ้าของร้าน)
+
+* **ฝั่งลูกค้า (ไม่มีปุ่มเจ้าของร้าน):** `https://knid1515.github.io/kritatch-tagstudio/` (`index.html`)
+* **ฝั่งเจ้าของร้าน (หน้าจัดการระบบ & แป้น PIN 3D):** `https://knid1515.github.io/kritatch-tagstudio/admin` (`admin/index.html`)

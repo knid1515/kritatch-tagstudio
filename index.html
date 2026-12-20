@@ -457,42 +457,7 @@
         </div>
       </div>
 
-      <!-- Icon-Only Segmented Switcher (Customer / Owner) -->
-      <div class="flex items-center gap-2 shrink-0">
-        <div class="mode-switcher" role="tablist" aria-label="สลับโหมดลูกค้าและเจ้าของร้าน">
-          <button
-            id="btnModeCustomer"
-            type="button"
-            class="mode-btn active"
-            data-tooltip="ฝั่งลูกค้า (สั่งทำ & ติดตามสถานะ)"
-            aria-label="ฝั่งลูกค้า"
-            onclick="switchMode('customer')"
-          >
-            <!-- Shopping Bag SVG -->
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
-              <path d="M3 6h18" />
-              <path d="M16 10a4 4 0 0 1-8 0" />
-            </svg>
-          </button>
-
-          <button
-            id="btnModeOwner"
-            type="button"
-            class="mode-btn"
-            data-tooltip="ฝั่งเจ้าของร้าน (จัดการออเดอร์ & QC)"
-            aria-label="ฝั่งเจ้าของร้าน"
-            onclick="switchMode('owner')"
-          >
-            <!-- Shield Check / Store Admin SVG -->
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" />
-              <path d="m9 12 2 2 4-4" />
-            </svg>
-          </button>
-        </div>
-      </div>
-    </div>
+          </div>
   </header>
 
   <!-- ===================== MAIN CONTENT ===================== -->
@@ -859,227 +824,7 @@
       </div>
     </section>
 
-    <!-- ==================== OWNER MODE ==================== -->
-    <section id="ownerView" class="hidden space-y-5">
-
-      <!-- Owner Login Gate -->
-      <div id="ownerLoginCard" class="max-w-xs mx-auto glass-card rounded-3xl p-6 text-center space-y-4 my-6">
-        <div class="w-14 h-14 rounded-2xl bg-navy-900 text-gold-300 flex items-center justify-center mx-auto shadow-lg border border-gold-500/40">
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/>
-            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
-          </svg>
-        </div>
-
-        <div>
-          <h2 class="text-lg font-bold text-navy-900">เข้าสู่ระบบเจ้าของร้าน</h2>
-          <p class="text-[11px] text-slate-500 mt-0.5">กดรหัส PIN เพื่อปลดล็อกระบบจัดการร้าน</p>
-        </div>
-
-        <input id="ownerPinInput" type="hidden" value="" />
-
-        <!-- PIN Indicator Dots -->
-        <div id="pinDotsWrap" class="flex items-center justify-center gap-3 py-1"></div>
-        <div id="pinStatusText" class="text-[11px] font-semibold text-red-600 h-4"></div>
-
-        <!-- 3D Circular Numeric Keypad -->
-        <div class="grid grid-cols-3 gap-x-4 gap-y-4 justify-items-center max-w-[220px] mx-auto pt-1 pb-2">
-          <button type="button" class="pin-key-3d" onclick="pressPinDigit('1')">1</button>
-          <button type="button" class="pin-key-3d" onclick="pressPinDigit('2')">2</button>
-          <button type="button" class="pin-key-3d" onclick="pressPinDigit('3')">3</button>
-          <button type="button" class="pin-key-3d" onclick="pressPinDigit('4')">4</button>
-          <button type="button" class="pin-key-3d" onclick="pressPinDigit('5')">5</button>
-          <button type="button" class="pin-key-3d" onclick="pressPinDigit('6')">6</button>
-          <button type="button" class="pin-key-3d" onclick="pressPinDigit('7')">7</button>
-          <button type="button" class="pin-key-3d" onclick="pressPinDigit('8')">8</button>
-          <button type="button" class="pin-key-3d" onclick="pressPinDigit('9')">9</button>
-          <button type="button" class="pin-key-3d key-clear" onclick="clearPinInput()" aria-label="ล้าง">ล้าง</button>
-          <button type="button" class="pin-key-3d" onclick="pressPinDigit('0')">0</button>
-          <button type="button" class="pin-key-3d key-del" onclick="backspacePin()" aria-label="ลบ">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/>
-              <line x1="18" y1="9" x2="12" y2="15"/>
-              <line x1="12" y1="9" x2="18" y2="15"/>
-            </svg>
-          </button>
-        </div>
-
-        <p class="text-[11px] text-slate-400 pt-1">PIN เริ่มต้นคือ <b>1234</b> (เปลี่ยนได้ในตั้งค่าร้าน)</p>
-      </div>
-
-      <!-- Owner Dashboard & Management -->
-      <div id="ownerApp" class="hidden space-y-5">
-
-        <!-- Owner Toolbar -->
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div class="inline-flex flex-wrap bg-white/90 p-1 rounded-2xl border border-gold-500/30 shadow-sm gap-1">
-            <button type="button" data-otab="dashboard" onclick="switchOwnerTab('dashboard')" class="owner-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-navy-900 text-gold-300 shadow">📊 ภาพรวม KPI</button>
-            <button type="button" data-otab="orders" onclick="switchOwnerTab('orders')" class="owner-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-navy-900 hover:bg-cream-100">📋 จัดการออเดอร์</button>
-            <button type="button" data-otab="inventory" onclick="switchOwnerTab('inventory')" class="owner-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-navy-900 hover:bg-cream-100">🧵 สต็อกลายผ้า/อะไหล่</button>
-            <button type="button" data-otab="settings" onclick="switchOwnerTab('settings')" class="owner-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-navy-900 hover:bg-cream-100">⚙️ ตั้งค่าร้านค้า</button>
-          </div>
-          <div class="flex items-center gap-2">
-            <button type="button" onclick="exportOrdersCSV()" class="px-3.5 py-2 rounded-xl bg-emerald-700 text-white text-xs font-semibold hover:bg-emerald-800 shadow">
-              ⬇️ ส่งออก CSV (ภาษาไทย)
-            </button>
-            <button type="button" onclick="logoutOwner()" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-navy-900 text-xs font-semibold hover:bg-slate-50">
-              🔒 ล็อกระบบ
-            </button>
-          </div>
-        </div>
-
-        <!-- TAB: DASHBOARD KPI -->
-        <div id="ownerTabDashboard" class="space-y-5">
-          <div id="kpiGrid" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"></div>
-          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <div class="glass-card rounded-3xl p-5">
-              <h3 class="text-sm font-bold text-navy-900 mb-3">ลายผ้าที่ลูกค้าสั่งบ่อยที่สุด (ชิ้น)</h3>
-              <div class="h-64 relative"><canvas id="chartFabrics"></canvas></div>
-            </div>
-            <div class="glass-card rounded-3xl p-5">
-              <h3 class="text-sm font-bold text-navy-900 mb-3">สัดส่วนสถานะออเดอร์</h3>
-              <div class="h-64 relative"><canvas id="chartStatuses"></canvas></div>
-            </div>
-          </div>
-        </div>
-
-        <!-- TAB: ORDERS -->
-        <div id="ownerTabOrders" class="hidden space-y-4">
-          <div class="glass-card rounded-3xl p-4 flex flex-wrap gap-3 items-center justify-between">
-            <div class="flex flex-wrap gap-2 flex-1 min-w-[240px]">
-              <input id="ownerSearch" type="text" oninput="renderOwnerOrders()" placeholder="ค้นหารหัส / ชื่อลูกค้า / เบอร์ / ข้อความปัก..." class="flex-1 min-w-[200px] px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-gold-500" />
-              <select id="ownerStatusFilter" onchange="renderOwnerOrders()" class="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none">
-                <option value="all">ทุกสถานะ</option>
-                <option value="1">1. รับออเดอร์/ตรวจสอบ</option>
-                <option value="2">2. ออกแบบ & ขึ้นงานปัก</option>
-                <option value="3">3. QC & ประกอบอะไหล่</option>
-                <option value="4">4. รอลูกค้ายืนยันรูป QC</option>
-                <option value="5">5. แพ็กส่ง & แจ้งเลขพัสดุ</option>
-              </select>
-            </div>
-            <div class="flex gap-2">
-              <button type="button" onclick="printAllPendingJobs()" class="px-3.5 py-2 rounded-xl bg-navy-900 text-gold-300 text-xs font-semibold hover:bg-navy-800">
-                🖨️ พิมพ์ใบงานผลิตทั้งหมด (A4)
-              </button>
-            </div>
-          </div>
-
-          <div id="ownerOrdersList" class="space-y-3"></div>
-        </div>
-
-        <!-- TAB: INVENTORY -->
-        <div id="ownerTabInventory" class="hidden space-y-4">
-          <div class="glass-card rounded-3xl p-5 space-y-4">
-            <div>
-              <h3 class="text-base font-bold text-navy-900">จัดการสต็อกลายผ้า</h3>
-              <p class="text-xs text-slate-500">กดสลับเปิด/ปิดได้ทันที มีผลแสดงผลแบบเรียลไทม์ที่ฝั่งลูกค้า</p>
-            </div>
-            <div id="invFabricGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
-          </div>
-
-          <div class="glass-card rounded-3xl p-5 space-y-4">
-            <div>
-              <h3 class="text-base font-bold text-navy-900">จัดการสต็อกอะไหล่โลหะ</h3>
-              <p class="text-xs text-slate-500">เลือกเปิด/ปิดอะไหล่ที่มีพร้อมส่ง</p>
-            </div>
-            <div id="invHardwareGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
-          </div>
-        </div>
-
-        <!-- TAB: SETTINGS -->
-        <div id="ownerTabSettings" class="hidden space-y-4">
-          <div class="glass-card rounded-3xl p-5 sm:p-6 space-y-4">
-            <h3 class="text-base font-bold text-navy-900">ตั้งค่าร้านค้า & การรับชำระเงิน</h3>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
-              <div>
-                <label class="block text-xs font-semibold text-navy-900 mb-1">ชื่อร้านค้า</label>
-                <input id="setShopName" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-navy-900 mb-1">ราคาพวงกุญแจป้ายชื่อ (บาท)</label>
-                <input id="setPriceKeychain" type="number" min="1" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-navy-900 mb-1">ราคาสายคล้องมือ (บาท)</label>
-                <input id="setPriceWrist" type="number" min="1" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-navy-900 mb-1">ราคา Tag ทรงกลม (บาท)</label>
-                <input id="setPriceTagRound" type="number" min="1" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-navy-900 mb-1">ราคา Tag ทรงรี (บาท)</label>
-                <input id="setPriceTagOval" type="number" min="1" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-navy-900 mb-1">ค่าจัดส่งพัสดุ (บาท)</label>
-                <input id="setShippingFee" type="number" min="0" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-navy-900 mb-1">เบอร์โทรศัพท์ร้าน (คงเลข 0 นำหน้า)</label>
-                <input id="setPhone" type="tel" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-navy-900 mb-1">หมายเลข PromptPay (เบอร์มือถือ 10 หลัก หรือบัตร 13 หลัก)</label>
-                <input id="setPromptPay" type="text" inputmode="numeric" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-navy-900 mb-1">ธนาคาร / เลขบัญชีสำรอง</label>
-                <input id="setBankText" type="text" placeholder="เช่น กสิกรไทย 012-3-45678-9" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-navy-900 mb-1">ชื่อบัญชีรับเงิน</label>
-                <input id="setAccountName" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-navy-900 mb-1">รหัส PIN เจ้าของร้าน</label>
-                <input id="setPin" type="text" maxlength="10" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
-              </div>
-              <div class="sm:col-span-2">
-                <label class="block text-xs font-semibold text-navy-900 mb-1">ที่อยู่ร้าน / ผู้ส่ง (สำหรับใบปะหน้าพัสดุ)</label>
-                <input id="setShopAddress" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
-              </div>
-              <div class="sm:col-span-2 pt-2 border-t border-gold-500/30">
-                <label class="block text-xs font-bold text-navy-900 mb-1">
-                  🔗 Google Apps Script Web App URL (สำหรับเชื่อมต่อ Google Sheets)
-                </label>
-                <div class="flex flex-col sm:flex-row gap-2">
-                  <input id="setSheetApiUrl" type="url" placeholder="https://script.google.com/macros/s/xxxxx/exec" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs" />
-                  <button type="button" onclick="syncFromGoogleSheet(true)" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 shrink-0">
-                    🔄 ซิงก์ข้อมูลจาก Sheet
-                  </button>
-                </div>
-                <p class="text-[11px] text-slate-500 mt-1">
-                  * วางลิงก์ Web App จากไฟล์ <code>Code.gs</code> หลัง Deploy (Anyone) เพื่อบันทึกออเดอร์/สลิป/รูป QC ลง Google Sheets อัตโนมัติ (หากเว้นว่างจะบันทึกในเบราว์เซอร์ <code>localStorage</code>)
-                </p>
-              </div>
-            </div>
-            <div class="flex flex-wrap gap-2 pt-2">
-              <button type="button" onclick="saveSettings()" class="px-6 py-2.5 rounded-xl bg-navy-900 text-gold-300 font-semibold text-sm hover:bg-navy-800 shadow">
-                💾 บันทึกการตั้งค่า
-              </button>
-              <button type="button" onclick="backupJSON()" class="px-4 py-2.5 rounded-xl bg-blue-700 text-white font-semibold text-sm hover:bg-blue-800">
-                📦 สำรองข้อมูล JSON
-              </button>
-              <label class="px-4 py-2.5 rounded-xl bg-amber-600 text-white font-semibold text-sm hover:bg-amber-700 cursor-pointer">
-                📂 นำเข้า JSON
-                <input type="file" accept=".json" class="hidden" onchange="importJSON(event)" />
-              </label>
-              <button type="button" onclick="resetDemoData()" class="px-4 py-2.5 rounded-xl border border-red-300 text-red-700 font-semibold text-sm hover:bg-red-50">
-                🔄 รีเซ็ตข้อมูลตัวอย่าง
-              </button>
-            </div>
-            <p class="text-[11px] text-slate-500">
-              * หมายเหตุ: เว็บนี้ทำงานแบบ Static Client-Side (`localStorage`) บน GitHub Pages ข้อมูลจะถูกบันทึกอยู่ในเบราว์เซอร์เครื่องนี้ แนะนำใช้ปุ่มสำรองข้อมูล JSON เป็นประจำหรือต่อยอดเชื่อม Google Apps Script / Google Sheets ได้ภายหลัง
-            </p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-  </main>
-
-  <!-- ===================== FOOTER ===================== -->
+    <!-- ===================== FOOTER ===================== -->
   <footer class="mt-8 bg-navy-950 text-slate-300 border-t border-gold-500/40 py-4 px-4 text-center text-xs">
     <p>
       © 2026 ครูกฤตัชญ์ แท็กสตูดิโอ (Kritatch TagStudio) | พัฒนาโดย
@@ -1594,8 +1339,8 @@
     // ---------- MODE & TAB SWITCHING ----------
     function switchMode(mode) {
       currentMode = mode;
-      const btnC = document.getElementById('btnModeCustomer');
-      const btnO = document.getElementById('btnModeOwner');
+      const btnC = (document.getElementById('btnModeCustomer') || {classList:{add:()=>{},remove:()=>{}}});
+      const btnO = (document.getElementById('btnModeOwner') || {classList:{add:()=>{},remove:()=>{}}});
       const viewC = document.getElementById('customerView');
       const viewO = document.getElementById('ownerView');
 
@@ -2107,7 +1852,6 @@
       document.getElementById('inputNote').value = '';
       design.note = '';
       goStep(1);
-      renderPinDots(false);
     }
 
     // ---------- CUSTOMER TRACKING & QC CONFIRM ----------
@@ -2280,14 +2024,12 @@
       pinBuffer = pinBuffer.slice(0, -1);
       const statusEl = document.getElementById('pinStatusText');
       if (statusEl) statusEl.textContent = '';
-      renderPinDots(false);
     }
 
     function clearPinInput() {
       pinBuffer = '';
       const statusEl = document.getElementById('pinStatusText');
       if (statusEl) statusEl.textContent = '';
-      renderPinDots(false);
     }
 
     function loginOwner() {
@@ -2982,7 +2724,6 @@
       renderCatalogGrids();
       renderLivePreview();
       goStep(1);
-      renderPinDots(false);
     }
 
     document.addEventListener('DOMContentLoaded', initApp);
