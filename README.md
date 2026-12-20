@@ -1,4 +1,4 @@
-# โปรแกรมสั่งทำพวงกุญแจป้ายชื่อ (Custom Name Keychain Order App)
+# ครูกฤตัชญ์ แท็กสตูดิโอ (Kritatch TagStudio)
 
 เว็บแอปพลิเคชันแบบ **ไฟล์เดียวจบ (Single-file HTML)** สำหรับร้านงานปักแฮนด์เมด (เช่น **ครูกฤตัชญ์งานปัก**) แยกการใช้งานระหว่าง **ฝั่งลูกค้า** และ **ฝั่งเจ้าของร้าน** อย่างชัดเจนด้วยปุ่มสลับแบบ **Icon-Only Segmented Switcher** ที่มุมขวาบนของ Header — พร้อมใช้งานทันทีบน **GitHub Pages** โดยไม่ต้องตั้งค่าเซิร์ฟเวอร์หรือฐานข้อมูลภายนอก
 
@@ -37,12 +37,12 @@
    - `index.html`
    - `README.md`
    - `.nojekyll`
-2. สร้าง Repository ใหม่บน GitHub (เช่น `keychain-custom-order`) ตั้งเป็น **Public**
+2. สร้าง Repository ใหม่บน GitHub ชื่อ **`kritatch-tagstudio`** ตั้งเป็น **Public**
 3. กด **Add file → Upload files** แล้วลากไฟล์ทั้ง 3 ไฟล์ลงไป กด **Commit changes**
 4. ไปที่ **Settings → Pages**
    - ภายใต้ **Build and deployment → Source** เลือก **Deploy from a branch**
    - เลือก Branch **`main`** และโฟลเดอร์ **`/ (root)`** แล้วกด **Save**
-5. รอประมาณ 1–2 นาที เว็บแอปจะพร้อมใช้งานที่ `https://<username>.github.io/<repo-name>/`
+5. รอประมาณ 1–2 นาที เว็บแอปจะพร้อมใช้งานที่ `https://knid1515.github.io/kritatch-tagstudio/`
 
 ---
 
@@ -53,3 +53,17 @@
 
 **พัฒนาโดย:** กฤตัชญ์ วัฒนชาต ทัศนศร | สำนักตักศิลา  
 **เว็บไซต์ / บล็อก:** https://krunidblogger.blogspot.com/
+
+---
+
+## การเชื่อมต่อ Google Sheets (Backend)
+
+ในชุดไฟล์นี้มี **`Setup.gs`** และ **`Code.gs`** มาให้พร้อมแล้ว:
+1. สร้าง **Google Sheets** ไฟล์ใหม่
+2. ไปที่ **Extensions → Apps Script**
+3. สร้างไฟล์ **`Setup.gs`** และ **`Code.gs`** แล้ววางโค้ดจากไฟล์ใน ZIP ลงไป
+4. เลือกฟังก์ชัน **`setupSheets`** แล้วกด **Run** (อนุญาตสิทธิ์ครั้งแรก) เพื่อสร้างแผ่นงาน `Orders`, `Settings`, `Stock` อัตโนมัติ
+5. กด **Deploy → New deployment → Web app**
+   - Execute as: **Me**
+   - Who has access: **Anyone**
+6. คัดลอก **Web App URL** (`/exec`) ไปวางในเว็บแอป **ฝั่งเจ้าของร้าน (PIN `1234`) → ⚙️ ตั้งค่าร้านค้า → Google Apps Script Web App URL** แล้วกด **บันทึกการตั้งค่า**

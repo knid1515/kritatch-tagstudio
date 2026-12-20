@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>โปรแกรมสั่งทำพวงกุญแจป้ายชื่อ | ครูกฤตัชญ์งานปัก (79฿)</title>
+  <title>ครูกฤตัชญ์ แท็กสตูดิโอ | Kritatch TagStudio (79฿)</title>
   <link rel="icon" type="image/png" href="https://knid1515.github.io/Pict_All/Krunid_Logo/krunid-002.png" />
 
   <!-- Google Fonts: Kanit, Prompt, Sarabun, Mali -->
@@ -344,14 +344,14 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2 flex-wrap">
             <h1 id="headerShopTitle" class="text-base sm:text-xl font-bold tracking-tight text-gold-300 truncate">
-              ครูกฤตัชญ์งานปัก
+              ครูกฤตัชญ์ แท็กสตูดิโอ
             </h1>
             <span id="headerPriceBadge" class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-red-700 text-white border border-gold-300/60 shadow-sm shrink-0">
               เพียง 79฿
             </span>
           </div>
           <p class="text-[11px] sm:text-xs text-slate-300 truncate">
-            โปรแกรมสั่งทำพวงกุญแจป้ายชื่อ • อะไหล่โลหะสีรุ้ง • งานแฮนด์เมดตามสั่ง
+            Kritatch TagStudio • พวงกุญแจป้ายชื่อแฮนด์เมด • อะไหล่โลหะสีรุ้ง
           </p>
         </div>
       </div>
@@ -895,6 +895,20 @@
                 <label class="block text-xs font-semibold text-navy-900 mb-1">ที่อยู่ร้าน / ผู้ส่ง (สำหรับใบปะหน้าพัสดุ)</label>
                 <input id="setShopAddress" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
               </div>
+              <div class="sm:col-span-2 pt-2 border-t border-gold-500/30">
+                <label class="block text-xs font-bold text-navy-900 mb-1">
+                  🔗 Google Apps Script Web App URL (สำหรับเชื่อมต่อ Google Sheets)
+                </label>
+                <div class="flex flex-col sm:flex-row gap-2">
+                  <input id="setSheetApiUrl" type="url" placeholder="https://script.google.com/macros/s/xxxxx/exec" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+                  <button type="button" onclick="syncFromGoogleSheet(true)" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 shrink-0">
+                    🔄 ซิงก์ข้อมูลจาก Sheet
+                  </button>
+                </div>
+                <p class="text-[11px] text-slate-500 mt-1">
+                  * วางลิงก์ Web App จากไฟล์ <code>Code.gs</code> หลัง Deploy (Anyone) เพื่อบันทึกออเดอร์/สลิป/รูป QC ลง Google Sheets อัตโนมัติ (หากเว้นว่างจะบันทึกในเบราว์เซอร์ <code>localStorage</code>)
+                </p>
+              </div>
             </div>
             <div class="flex flex-wrap gap-2 pt-2">
               <button type="button" onclick="saveSettings()" class="px-6 py-2.5 rounded-xl bg-navy-900 text-gold-300 font-semibold text-sm hover:bg-navy-800 shadow">
@@ -924,7 +938,7 @@
   <!-- ===================== FOOTER ===================== -->
   <footer class="mt-8 bg-navy-950 text-slate-300 border-t border-gold-500/40 py-4 px-4 text-center text-xs">
     <p>
-      © 2026 โปรแกรมสั่งทำพวงกุญแจป้ายชื่อ | พัฒนาโดย
+      © 2026 ครูกฤตัชญ์ แท็กสตูดิโอ (Kritatch TagStudio) | พัฒนาโดย
       <a href="https://krunidblogger.blogspot.com/" target="_blank" rel="noopener noreferrer" class="text-gold-300 hover:underline font-semibold">
         กฤตัชญ์ วัฒนชาต ทัศนศร | สำนักตักศิลา
       </a>
@@ -1000,7 +1014,7 @@
     };
 
     const DEFAULT_SETTINGS = {
-      shopName: 'ครูกฤตัชญ์งานปัก',
+      shopName: 'ครูกฤตัชญ์ แท็กสตูดิโอ',
       unitPrice: 79,
       shippingFee: 40,
       phone: '0812345678',
@@ -1008,7 +1022,8 @@
       bankText: 'พร้อมเพย์ / กสิกรไทย (แก้ไขในตั้งค่าร้าน)',
       accountName: 'ครูกฤตัชญ์งานปัก (ตัวอย่าง)',
       shopAddress: 'ครูกฤตัชญ์งานปัก ต.บางโฉลง อ.บางพลี จ.สมุทรปราการ 10540',
-      pin: '1234'
+      pin: '1234',
+      sheetApiUrl: ''
     };
 
     // ---------- STATE ----------
@@ -1781,6 +1796,7 @@
         return;
       }
 
+      if (getSheetApiUrl()) { callSheetApi({ action: 'addOrder', order: newOrder }); }
       lastCreatedOrderId = newOrder.id;
       const fab = getFabric(newOrder.fabricId);
       const hw = getHardware(newOrder.hardwareId);
@@ -2243,6 +2259,7 @@
       o.trackingNo = document.getElementById('modalTracking').value.trim();
       if (o.trackingNo && o.status < 5) o.status = 5;
       saveOrders();
+      if (getSheetApiUrl()) { callSheetApi({ action: 'updateOrder', order: o }); }
       closeOrderModal();
       renderOwnerOrders();
       Swal.fire({ icon: 'success', title: 'บันทึกเรียบร้อย', timer: 1400, showConfirmButton: false });
@@ -2261,6 +2278,7 @@
       if (!res.isConfirmed) return;
       orders = orders.filter(x => x.id !== orderId);
       saveOrders();
+      if (getSheetApiUrl()) { callSheetApi({ action: 'deleteOrder', orderId }); }
       closeOrderModal();
       renderOwnerOrders();
       renderDashboard();
@@ -2308,6 +2326,7 @@
     function toggleStock(group, id) {
       stock[group][id] = !stock[group][id];
       saveStockStorage();
+      if (getSheetApiUrl()) { callSheetApi({ action: 'saveStock', stock }); }
       renderInventory();
       renderCatalogGrids();
     }
@@ -2323,6 +2342,8 @@
       document.getElementById('setAccountName').value = settings.accountName || '';
       document.getElementById('setPin').value = String(settings.pin || '1234');
       document.getElementById('setShopAddress').value = settings.shopAddress || '';
+      const apiEl = document.getElementById('setSheetApiUrl');
+      if (apiEl) apiEl.value = settings.sheetApiUrl || '';
     }
 
     function saveSettings() {
@@ -2335,8 +2356,11 @@
       settings.accountName = document.getElementById('setAccountName').value.trim();
       settings.pin = document.getElementById('setPin').value.trim() || '1234';
       settings.shopAddress = document.getElementById('setShopAddress').value.trim();
+      const apiEl = document.getElementById('setSheetApiUrl');
+      if (apiEl) settings.sheetApiUrl = apiEl.value.trim();
 
       saveSettingsStorage();
+      if (getSheetApiUrl()) { callSheetApi({ action: 'saveSettings', settings }); }
       renderHeaderBranding();
       renderLivePreview();
       Swal.fire({ icon: 'success', title: 'บันทึกการตั้งค่าแล้ว', timer: 1400, showConfirmButton: false });
@@ -2550,6 +2574,64 @@
         </div>
       `;
       window.print();
+    }
+
+
+    // ---------- GOOGLE SHEETS SYNC HELPERS ----------
+    function getSheetApiUrl() {
+      return (settings && settings.sheetApiUrl) ? settings.sheetApiUrl.trim() : '';
+    }
+
+    async function callSheetApi(payload) {
+      const url = getSheetApiUrl();
+      if (!url) return null;
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        return await res.json();
+      } catch (err) {
+        console.warn('Google Sheets sync warning:', err);
+        return null;
+      }
+    }
+
+    async function syncFromGoogleSheet(showAlert = false) {
+      const url = getSheetApiUrl();
+      if (!url) {
+        if (showAlert) Swal.fire({ icon: 'info', title: 'ยังไม่ได้ใส่ Web App URL', text: 'กรุณาวางลิงก์จาก Google Apps Script ก่อนกดซิงก์ครับ' });
+        return;
+      }
+      try {
+        const sep = url.includes('?') ? '&' : '?';
+        const res = await fetch(url + sep + 'action=getAll');
+        const data = await res.json();
+        if (data && data.ok) {
+          if (Array.isArray(data.orders) && data.orders.length > 0) {
+            orders = data.orders.reverse();
+            localStorage.setItem(STORAGE_KEY_ORDERS, JSON.stringify(orders));
+          }
+          if (data.settings && Object.keys(data.settings).length > 0) {
+            settings = { ...DEFAULT_SETTINGS, ...data.settings, sheetApiUrl: url };
+            saveSettingsStorage();
+          }
+          if (data.stock) {
+            stock = data.stock;
+            saveStockStorage();
+          }
+          renderHeaderBranding();
+          renderCatalogGrids();
+          renderLivePreview();
+          if (ownerUnlocked) renderOwnerCurrentTab();
+          if (showAlert) Swal.fire({ icon: 'success', title: 'ซิงก์ข้อมูลจาก Google Sheets สำเร็จ!', timer: 1600, showConfirmButton: false });
+        } else if (showAlert) {
+          Swal.fire({ icon: 'warning', title: 'ซิงก์ไม่สำเร็จ', text: (data && data.error) || 'ตรวจสอบ URL และสิทธิ์การเข้าถึง (Anyone)' });
+        }
+      } catch (e) {
+        if (showAlert) Swal.fire({ icon: 'error', title: 'เชื่อมต่อไม่สำเร็จ', text: e.message });
+      }
     }
 
     // ---------- INIT ----------
