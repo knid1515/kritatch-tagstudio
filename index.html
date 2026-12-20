@@ -1,0 +1,2567 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>โปรแกรมสั่งทำพวงกุญแจป้ายชื่อ | ครูกฤตัชญ์งานปัก (79฿)</title>
+  <link rel="icon" type="image/png" href="https://knid1515.github.io/Pict_All/Krunid_Logo/krunid-002.png" />
+
+  <!-- Google Fonts: Kanit, Prompt, Sarabun, Mali -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&family=Mali:wght@400;600;700&family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: {
+              950: '#0a1929',
+              900: '#0f243a',
+              800: '#16324f',
+              700: '#1e4268',
+              600: '#275382'
+            },
+            gold: {
+              300: '#edd08d',
+              400: '#e0ba6f',
+              500: '#d4a656',
+              600: '#b8893a'
+            },
+            cream: {
+              50: '#fcfaf5',
+              100: '#f5efe3',
+              200: '#ebe0cc'
+            }
+          },
+          fontFamily: {
+            kanit: ['Kanit', 'sans-serif'],
+            prompt: ['Prompt', 'sans-serif'],
+            sarabun: ['Sarabun', 'sans-serif'],
+            mali: ['Mali', 'cursive']
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- SweetAlert2 -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <!-- QRCode.js for PromptPay QR -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <style>
+    :root {
+      --navy-950: #0a1929;
+      --navy-900: #0f243a;
+      --navy-800: #16324f;
+      --gold-500: #d4a656;
+      --gold-300: #edd08d;
+      --cream-100: #f5efe3;
+      --price-red: #b42318;
+    }
+
+    html, body {
+      font-family: 'Prompt', 'Kanit', sans-serif;
+      background: radial-gradient(circle at top right, #fffdf8 0%, #f5efe3 55%, #ece2cf 100%);
+      color: #132234;
+      min-height: 100vh;
+    }
+
+    /* Glassmorphism utility */
+    .glass-card {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(212, 166, 86, 0.25);
+      box-shadow: 0 10px 30px -12px rgba(15, 36, 58, 0.14);
+    }
+
+    .navy-header {
+      background: linear-gradient(135deg, #0a1929 0%, #102a45 60%, #173a5e 100%);
+      border-bottom: 2px solid rgba(212, 166, 86, 0.55);
+    }
+
+    /* Icon-Only Segmented Switcher with hover tooltip */
+    .mode-switcher {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(212, 166, 86, 0.45);
+      border-radius: 9999px;
+      padding: 4px;
+      display: inline-flex;
+      gap: 4px;
+      backdrop-filter: blur(8px);
+    }
+
+    .mode-btn {
+      position: relative;
+      width: 42px;
+      height: 42px;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: rgba(255, 255, 255, 0.78);
+      transition: all 0.22s ease;
+      cursor: pointer;
+    }
+
+    .mode-btn:hover {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .mode-btn.active {
+      background: linear-gradient(135deg, #edd08d 0%, #d4a656 58%, #b8893a 100%);
+      color: #0a1929;
+      box-shadow: 0 4px 14px rgba(212, 166, 86, 0.45);
+    }
+
+    .mode-btn::after {
+      content: attr(data-tooltip);
+      position: absolute;
+      top: calc(100% + 10px);
+      right: 0;
+      white-space: nowrap;
+      background: #0a1929;
+      color: #f8f3e8;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(212, 166, 86, 0.45);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+      opacity: 0;
+      transform: translateY(-4px);
+      pointer-events: none;
+      transition: all 0.18s ease;
+      z-index: 60;
+    }
+
+    .mode-btn:hover::after,
+    .mode-btn:focus-visible::after {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Fabric textures for Keychain Live Preview */
+    .fabric-leopard {
+      background-color: #9e6b35;
+      background-image:
+        radial-gradient(ellipse 18px 11px at 14% 28%, #26160a 0 65%, transparent 66%),
+        radial-gradient(ellipse 14px 9px at 16% 30%, #6d431b 0 40%, transparent 45%),
+        radial-gradient(ellipse 20px 12px at 42% 68%, #221308 0 65%, transparent 66%),
+        radial-gradient(ellipse 13px 8px at 44% 66%, #75481f 0 40%, transparent 45%),
+        radial-gradient(ellipse 22px 10px at 72% 24%, #26160a 0 60%, transparent 61%),
+        radial-gradient(ellipse 16px 11px at 84% 72%, #241409 0 62%, transparent 63%),
+        radial-gradient(ellipse 11px 7px at 28% 78%, #2c1a0c 0 58%, transparent 59%),
+        radial-gradient(ellipse 15px 8px at 60% 42%, #3a2310 0 52%, transparent 53%),
+        repeating-linear-gradient(45deg, rgba(255,255,255,0.03) 0 2px, transparent 2px 5px);
+    }
+
+    .fabric-cork {
+      background-color: #9b6434;
+      background-image:
+        radial-gradient(circle at 12% 22%, rgba(62,33,12,0.55) 0 2px, transparent 3px),
+        radial-gradient(circle at 38% 64%, rgba(215,165,112,0.55) 0 3px, transparent 4px),
+        radial-gradient(circle at 68% 18%, rgba(76,40,14,0.6) 0 2.5px, transparent 3.5px),
+        radial-gradient(circle at 82% 76%, rgba(198,144,92,0.45) 0 4px, transparent 5px),
+        radial-gradient(circle at 24% 80%, rgba(70,36,12,0.5) 0 3px, transparent 4px),
+        radial-gradient(circle at 52% 38%, rgba(128,74,30,0.45) 0 6px, transparent 7px),
+        repeating-radial-gradient(circle at 50% 50%, rgba(45,22,8,0.14) 0 1px, transparent 1px 6px),
+        repeating-linear-gradient(12deg, rgba(255,220,175,0.08) 0 3px, rgba(55,26,8,0.08) 3px 7px);
+    }
+
+    .fabric-navy {
+      background-color: #162947;
+      background-image:
+        repeating-linear-gradient(0deg, rgba(255,255,255,0.045) 0 1px, transparent 1px 3px),
+        repeating-linear-gradient(90deg, rgba(0,0,0,0.18) 0 1px, transparent 1px 3px);
+    }
+
+    .fabric-olive {
+      background-color: #4f5d3c;
+      background-image:
+        repeating-linear-gradient(0deg, rgba(255,255,255,0.055) 0 1px, transparent 1px 3px),
+        repeating-linear-gradient(90deg, rgba(0,0,0,0.15) 0 1px, transparent 1px 3px);
+    }
+
+    .fabric-beige {
+      background-color: #c7ad82;
+      background-image:
+        repeating-linear-gradient(0deg, rgba(255,255,255,0.12) 0 1px, transparent 1px 3px),
+        repeating-linear-gradient(90deg, rgba(80,55,25,0.14) 0 1px, transparent 1px 3px);
+    }
+
+    .fabric-black {
+      background-color: #1e2229;
+      background-image:
+        repeating-linear-gradient(0deg, rgba(255,255,255,0.05) 0 1px, transparent 1px 3px),
+        repeating-linear-gradient(90deg, rgba(255,255,255,0.03) 0 1px, transparent 1px 3px);
+    }
+
+    .fabric-denim {
+      background-color: #2e4a6d;
+      background-image:
+        repeating-linear-gradient(-45deg, rgba(255,255,255,0.08) 0 1px, transparent 1px 3px),
+        repeating-linear-gradient(45deg, rgba(10,20,38,0.18) 0 1px, transparent 1px 4px);
+    }
+
+    .fabric-camo {
+      background-color: #5b6346;
+      background-image:
+        radial-gradient(ellipse 36px 20px at 18% 32%, #3a402b 0 65%, transparent 66%),
+        radial-gradient(ellipse 40px 22px at 56% 74%, #7a724d 0 60%, transparent 61%),
+        radial-gradient(ellipse 30px 18px at 78% 28%, #282c1d 0 62%, transparent 63%),
+        radial-gradient(ellipse 26px 14px at 38% 82%, #2d2618 0 60%, transparent 61%),
+        repeating-linear-gradient(0deg, rgba(255,255,255,0.04) 0 1px, transparent 1px 3px);
+    }
+
+    /* Hardware metallic finishes */
+    .hw-rainbow {
+      background: linear-gradient(135deg, #25c4b6 0%, #4895ef 22%, #7209b7 46%, #f72585 68%, #4cc9f0 86%, #06d6a0 100%);
+      box-shadow: inset 0 2px 3px rgba(255,255,255,0.65), inset 0 -2px 4px rgba(0,0,0,0.45), 0 4px 10px rgba(0,0,0,0.28);
+    }
+
+    .hw-silver {
+      background: linear-gradient(135deg, #f1f5f9 0%, #94a3b8 38%, #e2e8f0 64%, #475569 100%);
+      box-shadow: inset 0 2px 3px rgba(255,255,255,0.75), inset 0 -2px 4px rgba(0,0,0,0.35), 0 4px 10px rgba(0,0,0,0.22);
+    }
+
+    .hw-gold {
+      background: linear-gradient(135deg, #fceabb 0%, #d4a656 38%, #f7dfa3 64%, #8d631e 100%);
+      box-shadow: inset 0 2px 3px rgba(255,255,255,0.7), inset 0 -2px 4px rgba(0,0,0,0.4), 0 4px 10px rgba(0,0,0,0.25);
+    }
+
+    .hw-black {
+      background: linear-gradient(135deg, #4b5563 0%, #111827 42%, #374151 72%, #030712 100%);
+      box-shadow: inset 0 1px 2px rgba(255,255,255,0.3), inset 0 -2px 4px rgba(0,0,0,0.7), 0 4px 10px rgba(0,0,0,0.32);
+    }
+
+    .ring-rainbow {
+      border: 6px solid transparent;
+      background:
+        linear-gradient(#f8f4ea, #f8f4ea) padding-box,
+        linear-gradient(135deg, #06d6a0, #4895ef, #7209b7, #f72585, #4cc9f0) border-box;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.22);
+    }
+    .ring-silver { border: 6px solid #94a3b8; box-shadow: inset 0 1px 2px #fff, 0 3px 8px rgba(0,0,0,0.2); }
+    .ring-gold { border: 6px solid #c99a42; box-shadow: inset 0 1px 2px #fceabb, 0 3px 8px rgba(0,0,0,0.22); }
+    .ring-black { border: 6px solid #1f2937; box-shadow: inset 0 1px 1px #6b7280, 0 3px 8px rgba(0,0,0,0.25); }
+
+    /* Embossed embroidery text illusion */
+    .embroidery-text {
+      text-shadow:
+        0 1px 0 rgba(0,0,0,0.55),
+        0 -1px 0 rgba(255,255,255,0.38),
+        1px 2px 3px rgba(0,0,0,0.45);
+      letter-spacing: 0.03em;
+    }
+
+    .keychain-stage {
+      background:
+        radial-gradient(circle at 30% 25%, rgba(255,255,255,0.92), rgba(235,224,204,0.82)),
+        repeating-linear-gradient(45deg, rgba(15,36,58,0.03) 0 1px, transparent 1px 12px);
+      border: 1px dashed rgba(15, 36, 58, 0.18);
+    }
+
+    .step-pill.active {
+      background: linear-gradient(135deg, #0f243a, #1d4269);
+      color: #f5dfab;
+      border-color: #d4a656;
+      box-shadow: 0 6px 14px rgba(15, 36, 58, 0.22);
+    }
+
+    /* Hide scrollbar softly for pill rows */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Dedicated Print Area */
+    #printArea {
+      display: none;
+    }
+
+    @media print {
+      body > *:not(#printArea) {
+        display: none !important;
+      }
+      #printArea {
+        display: block !important;
+        width: 100%;
+        background: #fff !important;
+        color: #000 !important;
+        margin: 0;
+        padding: 0;
+      }
+      @page {
+        margin: 6mm;
+      }
+      .print-80mm {
+        width: 72mm !important;
+        margin: 0 auto !important;
+        font-size: 11px !important;
+        line-height: 1.35 !important;
+      }
+      .print-a6 {
+        width: 100mm !important;
+        margin: 0 auto !important;
+        border: 2px solid #000 !important;
+        padding: 6mm !important;
+        font-size: 12px !important;
+      }
+      .print-a4 {
+        width: 100% !important;
+        padding: 4mm !important;
+        font-size: 13px !important;
+      }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+  <!-- ===================== HEADER ===================== -->
+  <header class="navy-header text-white sticky top-0 z-40 shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="relative shrink-0">
+          <img
+            src="https://knid1515.github.io/Pict_All/Krunid_Logo/krunid-002.png"
+            alt="โลโก้ครูกฤตัชญ์งานปัก"
+            onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+            class="w-11 h-11 rounded-xl border-2 border-gold-500/80 object-cover bg-white shadow"
+          />
+          <div class="hidden w-11 h-11 rounded-xl border-2 border-gold-500 bg-navy-800 items-center justify-center text-gold-300 font-bold text-lg">
+            ป
+          </div>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 id="headerShopTitle" class="text-base sm:text-xl font-bold tracking-tight text-gold-300 truncate">
+              ครูกฤตัชญ์งานปัก
+            </h1>
+            <span id="headerPriceBadge" class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-red-700 text-white border border-gold-300/60 shadow-sm shrink-0">
+              เพียง 79฿
+            </span>
+          </div>
+          <p class="text-[11px] sm:text-xs text-slate-300 truncate">
+            โปรแกรมสั่งทำพวงกุญแจป้ายชื่อ • อะไหล่โลหะสีรุ้ง • งานแฮนด์เมดตามสั่ง
+          </p>
+        </div>
+      </div>
+
+      <!-- Icon-Only Segmented Switcher (Customer / Owner) -->
+      <div class="flex items-center gap-2 shrink-0">
+        <div class="mode-switcher" role="tablist" aria-label="สลับโหมดลูกค้าและเจ้าของร้าน">
+          <button
+            id="btnModeCustomer"
+            type="button"
+            class="mode-btn active"
+            data-tooltip="ฝั่งลูกค้า (สั่งทำ & ติดตามสถานะ)"
+            aria-label="ฝั่งลูกค้า"
+            onclick="switchMode('customer')"
+          >
+            <!-- Shopping Bag SVG -->
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
+              <path d="M3 6h18" />
+              <path d="M16 10a4 4 0 0 1-8 0" />
+            </svg>
+          </button>
+
+          <button
+            id="btnModeOwner"
+            type="button"
+            class="mode-btn"
+            data-tooltip="ฝั่งเจ้าของร้าน (จัดการออเดอร์ & QC)"
+            aria-label="ฝั่งเจ้าของร้าน"
+            onclick="switchMode('owner')"
+          >
+            <!-- Shield Check / Store Admin SVG -->
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" />
+              <path d="m9 12 2 2 4-4" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================== MAIN CONTENT ===================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5">
+
+    <!-- ==================== CUSTOMER MODE ==================== -->
+    <section id="customerView" class="space-y-5">
+
+      <!-- Customer Sub-tabs -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="inline-flex bg-white/90 p-1 rounded-2xl border border-gold-500/30 shadow-sm">
+          <button
+            id="custTabOrder"
+            type="button"
+            onclick="switchCustomerTab('order')"
+            class="px-4 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-2 bg-navy-900 text-gold-300 shadow"
+          >
+            <span>✨</span><span>สั่งทำพวงกุญแจ (5 ขั้นตอน)</span>
+          </button>
+          <button
+            id="custTabTrack"
+            type="button"
+            onclick="switchCustomerTab('track')"
+            class="px-4 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-2 text-navy-900 hover:bg-cream-100"
+          >
+            <span>📦</span><span>เช็กสถานะ / ยืนยันรูป QC</span>
+          </button>
+        </div>
+
+        <div class="text-xs sm:text-sm text-navy-800/80 flex items-center gap-2 bg-white/70 px-3 py-1.5 rounded-full border border-gold-500/25">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span>ปักชื่อฟรี • เลือกสีด้ายได้ • อะไหล่สีรุ้งพร้อมส่ง</span>
+        </div>
+      </div>
+
+      <!-- ---------- SUB-TAB 1: ORDER CONFIGURATOR ---------- -->
+      <div id="custOrderPanel" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+        <!-- Left / Sticky Live Preview -->
+        <div class="lg:col-span-5 lg:sticky lg:top-24 space-y-4">
+          <div class="glass-card rounded-3xl overflow-hidden">
+            <!-- Top promo ribbon -->
+            <div class="bg-gradient-to-r from-navy-900 via-navy-800 to-navy-900 px-5 py-3 flex items-center justify-between text-white">
+              <div>
+                <div class="text-[11px] uppercase tracking-wider text-gold-300 font-semibold">Live Preview • แบบจำลองเสมือนจริง</div>
+                <div class="text-sm font-semibold">ชิ้นเดียวในโลก • ปักแน่น ทนทาน</div>
+              </div>
+              <div class="bg-red-700 text-white rounded-2xl px-3 py-1 text-center border border-gold-300/70 shadow">
+                <div class="text-[10px] leading-none">เพียง</div>
+                <div id="previewUnitPrice" class="text-lg font-bold leading-tight">79.-</div>
+              </div>
+            </div>
+
+            <!-- Keychain Stage -->
+            <div class="p-4 sm:p-5">
+              <div class="flex items-center justify-between mb-3 gap-2">
+                <span class="text-xs font-medium text-slate-600">กดสลับแนวการมอง:</span>
+                <div class="inline-flex rounded-xl bg-cream-100 p-1 border border-navy-900/10">
+                  <button type="button" id="orientHoriz" onclick="setOrientation('horizontal')" class="px-3 py-1 rounded-lg text-xs font-semibold bg-navy-900 text-gold-300 transition">
+                    ↔ แนวนอน
+                  </button>
+                  <button type="button" id="orientVert" onclick="setOrientation('vertical')" class="px-3 py-1 rounded-lg text-xs font-semibold text-navy-900 transition">
+                    ↕ แนวตั้ง
+                  </button>
+                </div>
+              </div>
+
+              <div class="keychain-stage rounded-2xl min-h-[270px] flex items-center justify-center p-4 overflow-hidden relative">
+                <!-- Keychain Mockup Wrapper -->
+                <div id="keychainMockup" class="flex items-center transition-all duration-300">
+                  <!-- Horizontal layout by default (updated via JS) -->
+                </div>
+                <span class="absolute bottom-2 right-3 text-[10px] text-slate-500">
+                  * สีและลายผ้าใกล้เคียงของจริง (รูป QC ก่อนส่งจริง)
+                </span>
+              </div>
+
+              <!-- Spec Summary Chips -->
+              <div id="previewSpecChips" class="mt-4 flex flex-wrap gap-1.5 text-[11px]"></div>
+
+              <!-- Total Price Bar -->
+              <div class="mt-4 p-3.5 rounded-2xl bg-navy-900 text-white flex items-center justify-between">
+                <div>
+                  <div class="text-xs text-slate-300">ยอดสุทธิ (รวมค่าจัดส่ง)</div>
+                  <div id="previewPriceDetail" class="text-[11px] text-gold-300">1 ชิ้น × 79฿ + ส่ง 40฿</div>
+                </div>
+                <div id="previewGrandTotal" class="text-2xl font-bold text-gold-300">119฿</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Trust badges (matching poster) -->
+          <div class="grid grid-cols-3 gap-2 text-center text-[11px]">
+            <div class="glass-card rounded-2xl p-2.5">
+              <div class="text-lg">🧵</div>
+              <div class="font-semibold text-navy-900">ปักจักรคอม</div>
+              <div class="text-slate-500">คมชัด ทนทาน</div>
+            </div>
+            <div class="glass-card rounded-2xl p-2.5">
+              <div class="text-lg">🌈</div>
+              <div class="font-semibold text-navy-900">อะไหล่สีรุ้ง</div>
+              <div class="text-slate-500">เลือกได้ 4 แบบ</div>
+            </div>
+            <div class="glass-card rounded-2xl p-2.5">
+              <div class="text-lg">📸</div>
+              <div class="font-semibold text-navy-900">ส่งรูป QC</div>
+              <div class="text-slate-500">ยืนยันก่อนแพ็ก</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right / 5-Step Custom Form -->
+        <div class="lg:col-span-7 glass-card rounded-3xl p-4 sm:p-6 space-y-5">
+
+          <!-- Stepper indicator -->
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
+            <button type="button" onclick="goStep(1)" id="pillStep1" class="step-pill active shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border border-navy-900/15 bg-cream-100 text-navy-900 transition">1. ลายผ้า</button>
+            <button type="button" onclick="goStep(2)" id="pillStep2" class="step-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border border-navy-900/15 bg-cream-100 text-navy-900 transition">2. ชื่อ & ฟอนต์</button>
+            <button type="button" onclick="goStep(3)" id="pillStep3" class="step-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border border-navy-900/15 bg-cream-100 text-navy-900 transition">3. ด้าย & อะไหล่</button>
+            <button type="button" onclick="goStep(4)" id="pillStep4" class="step-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border border-navy-900/15 bg-cream-100 text-navy-900 transition">4. ชำระเงิน</button>
+            <button type="button" onclick="goStep(5)" id="pillStep5" class="step-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border border-navy-900/15 bg-cream-100 text-navy-900 transition">5. เสร็จสิ้น</button>
+          </div>
+
+          <!-- STEP 1: Fabric Selection -->
+          <div id="stepPanel1" class="space-y-4">
+            <div>
+              <h2 class="text-lg font-bold text-navy-900">1. เลือกสาย / ลายผ้า</h2>
+              <p class="text-xs text-slate-500">เลือกได้หลากหลาย ทั้งลายเสือ ลายคอร์กธรรมชาติ แคนวาส ผ้ายีนส์ และลายพราง (รายการที่หมดจะปิดไว้ชั่วคราว)</p>
+            </div>
+            <div id="fabricGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+            <div class="flex justify-end pt-2">
+              <button type="button" onclick="goStep(2)" class="px-6 py-2.5 rounded-xl bg-navy-900 text-gold-300 font-semibold text-sm hover:bg-navy-800 transition shadow">
+                ถัดไป: ระบุชื่อ →
+              </button>
+            </div>
+          </div>
+
+          <!-- STEP 2: Name, Font, Quantity -->
+          <div id="stepPanel2" class="hidden space-y-4">
+            <div>
+              <h2 class="text-lg font-bold text-navy-900">2. ระบุชื่อ / ข้อความที่ต้องการปัก</h2>
+              <p class="text-xs text-slate-500">รองรับทั้งภาษาไทยและภาษาอังกฤษ แนะนำไม่เกิน 18 ตัวอักษรเพื่อความคมชัดสวยงาม</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold text-navy-900 mb-1">ข้อความที่จะปัก *</label>
+                <input
+                  id="inputEmbText"
+                  type="text"
+                  maxlength="24"
+                  value="กฤตัชญ์"
+                  placeholder="เช่น กฤตัชญ์, ลูกเสือสนามหลวง, SUDARAT"
+                  oninput="updateDesign('text', this.value)"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-gold-500 font-medium"
+                />
+                <div class="mt-1 flex justify-between text-[11px] text-slate-500">
+                  <span>ตัวอย่างยอดนิยม:
+                    <button type="button" onclick="applyQuickText('กฤตัชญ์')" class="underline text-navy-800 hover:text-gold-600">กฤตัชญ์</button> ·
+                    <button type="button" onclick="applyQuickText('ลูกเสือสนามหลวง')" class="underline text-navy-800 hover:text-gold-600">ลูกเสือสนามหลวง</button> ·
+                    <button type="button" onclick="applyQuickText('SUDARAT')" class="underline text-navy-800 hover:text-gold-600">SUDARAT</button>
+                  </span>
+                  <span id="charCount">7/24</span>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-navy-900 mb-1">จำนวนชิ้น</label>
+                <div class="flex items-center border border-slate-300 rounded-xl overflow-hidden bg-white">
+                  <button type="button" onclick="changeQty(-1)" class="px-3 py-2.5 text-navy-900 font-bold hover:bg-cream-100">−</button>
+                  <input id="inputQty" type="number" min="1" max="100" value="1" onchange="setQty(this.value)" class="w-full text-center font-bold focus:outline-none" />
+                  <button type="button" onclick="changeQty(1)" class="px-3 py-2.5 text-navy-900 font-bold hover:bg-cream-100">+</button>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-navy-900 mb-2">รูปแบบตัวอักษร (ฟอนต์)</label>
+              <div id="fontGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-navy-900 mb-1">การจัดวางสาย</label>
+                <div class="grid grid-cols-2 gap-2">
+                  <button type="button" id="formOrientH" onclick="setOrientation('horizontal')" class="py-2 rounded-xl border text-xs font-semibold bg-navy-900 text-gold-300 border-navy-900">↔ ปักแนวนอน</button>
+                  <button type="button" id="formOrientV" onclick="setOrientation('vertical')" class="py-2 rounded-xl border text-xs font-semibold bg-white text-navy-900 border-slate-300">↕ ปักแนวตั้ง</button>
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-navy-900 mb-1">ขนาดตัวอักษรปัก</label>
+                <input id="inputFontSize" type="range" min="18" max="34" value="26" oninput="updateDesign('fontSize', Number(this.value))" class="w-full accent-amber-600 mt-2" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-navy-900 mb-1">หมายเหตุถึงช่างปัก (ถ้ามี)</label>
+              <input id="inputNote" type="text" placeholder="เช่น ต้องการตัวหนาพิเศษ, เพิ่มหัวใจเล็กๆ ท้ายชื่อ, สั่งคละชื่อ (พิมพ์ในนี้ได้)" oninput="updateDesign('note', this.value)" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-gold-500" />
+            </div>
+
+            <div class="flex justify-between pt-2">
+              <button type="button" onclick="goStep(1)" class="px-5 py-2.5 rounded-xl border border-slate-300 text-navy-900 font-semibold text-sm hover:bg-cream-100">← ย้อนกลับ</button>
+              <button type="button" onclick="goStep(3)" class="px-6 py-2.5 rounded-xl bg-navy-900 text-gold-300 font-semibold text-sm hover:bg-navy-800 shadow">ถัดไป: เลือกด้าย & อะไหล่ →</button>
+            </div>
+          </div>
+
+          <!-- STEP 3: Thread, Border, Hardware -->
+          <div id="stepPanel3" class="hidden space-y-4">
+            <div>
+              <h2 class="text-lg font-bold text-navy-900">3. เลือกสีด้ายปัก ขอบสาย และอะไหล่โลหะ</h2>
+              <p class="text-xs text-slate-500">จับคู่สีด้ายให้ตัดกับลายผ้า พร้อมอะไหล่โลหะสีรุ้ง (Rainbow Hardware) ยอดนิยม</p>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-navy-900 mb-2">สีด้ายปักชื่อ: <span id="selectedThreadLabel" class="text-amber-700">ขาว</span></label>
+              <div id="threadGrid" class="flex flex-wrap gap-2"></div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-navy-900 mb-2">รูปแบบขอบสาย</label>
+                <div class="grid grid-cols-3 gap-2">
+                  <button type="button" data-border="overlock" onclick="updateDesign('borderStyle', 'overlock')" class="border-opt py-2 rounded-xl border text-xs font-semibold">โพ้งขอบ</button>
+                  <button type="button" data-border="stitch" onclick="updateDesign('borderStyle', 'stitch')" class="border-opt py-2 rounded-xl border text-xs font-semibold">เย็บเดินเส้น</button>
+                  <button type="button" data-border="none" onclick="updateDesign('borderStyle', 'none')" class="border-opt py-2 rounded-xl border text-xs font-semibold">เรียบ</button>
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-navy-900 mb-2">สีด้ายขอบสาย: <span id="selectedBorderLabel" class="text-amber-700">ทอง/เหลือง</span></label>
+                <div id="borderColorGrid" class="flex flex-wrap gap-2"></div>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-navy-900 mb-2">อะไหล่โลหะ & ห่วงคล้อง</label>
+              <div id="hardwareGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+            </div>
+
+            <div class="flex justify-between pt-2">
+              <button type="button" onclick="goStep(2)" class="px-5 py-2.5 rounded-xl border border-slate-300 text-navy-900 font-semibold text-sm hover:bg-cream-100">← ย้อนกลับ</button>
+              <button type="button" onclick="goStep(4)" class="px-6 py-2.5 rounded-xl bg-navy-900 text-gold-300 font-semibold text-sm hover:bg-navy-800 shadow">ถัดไป: กรอกที่อยู่ & ชำระเงิน →</button>
+            </div>
+          </div>
+
+          <!-- STEP 4: Checkout & PromptPay Slip -->
+          <div id="stepPanel4" class="hidden space-y-4">
+            <div>
+              <h2 class="text-lg font-bold text-navy-900">4. คอนเฟิร์มแบบ กรอกที่อยู่จัดส่ง & ชำระเงิน</h2>
+              <p class="text-xs text-slate-500">ตรวจสอบข้อความที่ต้องการปักให้ถูกต้องก่อนโอนเงิน (ระบบเก็บรูปสลิปแบบบีบอัดอัตโนมัติ)</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-navy-900 mb-1">ชื่อ-นามสกุล ผู้รับ *</label>
+                <input id="custName" type="text" placeholder="เช่น คุณสมชาย ใจดี" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-gold-500 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-navy-900 mb-1">เบอร์โทรศัพท์ติดต่อ * (คงเลข 0 นำหน้า)</label>
+                <input id="custPhone" type="tel" inputmode="numeric" maxlength="12" placeholder="เช่น 0812345678" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-gold-500 focus:outline-none" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold text-navy-900 mb-1">ที่อยู่จัดส่ง (บ้านเลขที่ / ถนน / ตำบล / อำเภอ / จังหวัด / รหัสไปรษณีย์) *</label>
+                <textarea id="custAddress" rows="2" placeholder="เช่น 99/12 หมู่บ้านพฤกษา 162 บางนา-ศรีวารี ต.บางโฉลง อ.บางพลี จ.สมุทรปราการ 10540" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-gold-500 focus:outline-none"></textarea>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-navy-900 mb-1">LINE ID / Facebook (ถ้ามี)</label>
+                <input id="custContact" type="text" placeholder="เช่น line_id หรือชื่อเฟซ" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-gold-500 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-navy-900 mb-1">รูปแบบรับสินค้า</label>
+                <select id="custShippingType" onchange="updateShippingType(this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-gold-500 focus:outline-none">
+                  <option id="shipFeeOption" value="parcel">จัดส่งพัสดุทั่วประเทศ (+40฿)</option>
+                  <option value="pickup">รับหน้าร้าน / นัดรับ (ฟรี)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- PromptPay Box -->
+            <div class="rounded-2xl border border-gold-500/45 bg-cream-50 p-4 grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
+              <div class="sm:col-span-5 flex flex-col items-center">
+                <div class="bg-white p-2.5 rounded-2xl border-2 border-navy-900 shadow-sm">
+                  <div id="promptpayQrBox" class="w-[152px] h-[152px] flex items-center justify-center"></div>
+                </div>
+                <div class="mt-2 text-[11px] font-semibold text-navy-900">สแกน PromptPay ยอด <span id="qrAmountText" class="text-red-700 font-bold">119.00฿</span></div>
+              </div>
+              <div class="sm:col-span-7 space-y-2 text-xs">
+                <div class="font-bold text-sm text-navy-900">ช่องทางชำระเงิน</div>
+                <div id="bankInfoBox" class="bg-white rounded-xl p-3 border border-slate-200 space-y-1 text-slate-700"></div>
+
+                <div class="pt-1">
+                  <label class="block font-semibold text-navy-900 mb-1">แนบสลิปการโอนเงิน (ไม่บังคับหากทักแชทจ่ายภายหลัง)</label>
+                  <input id="inputSlipFile" type="file" accept="image/*" onchange="handleSlipUpload(event)" class="block w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-navy-900 file:text-gold-300 hover:file:bg-navy-800" />
+                  <div id="slipPreviewWrap" class="hidden mt-2 flex items-center gap-3 bg-white p-2 rounded-xl border border-emerald-200">
+                    <img id="slipPreviewImg" alt="ตัวอย่างสลิป" class="w-16 h-16 object-cover rounded-lg border" />
+                    <div class="flex-1 min-w-0">
+                      <div class="text-emerald-700 font-semibold">แนบสลิปเรียบร้อย</div>
+                      <button type="button" onclick="clearSlip()" class="text-red-600 underline text-[11px]">ลบรูปสลิป</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap justify-between gap-2 pt-2">
+              <button type="button" onclick="goStep(3)" class="px-5 py-2.5 rounded-xl border border-slate-300 text-navy-900 font-semibold text-sm hover:bg-cream-100">← ย้อนกลับ</button>
+              <button type="button" onclick="submitOrder()" class="px-7 py-2.5 rounded-xl bg-gradient-to-r from-red-700 to-red-600 text-white font-bold text-sm hover:from-red-800 hover:to-red-700 shadow-lg transition">
+                ✅ ยืนยันการสั่งทำพวงกุญแจ
+              </button>
+            </div>
+          </div>
+
+          <!-- STEP 5: Order Confirmation -->
+          <div id="stepPanel5" class="hidden space-y-4 text-center py-4">
+            <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto text-3xl shadow-inner">✓</div>
+            <div>
+              <h2 class="text-xl font-bold text-navy-900">รับออเดอร์เรียบร้อยแล้ว!</h2>
+              <p class="text-sm text-slate-600">กรุณาจดรหัสออเดอร์ไว้สำหรับติดตามสถานะและดูรูป QC ก่อนจัดส่ง</p>
+            </div>
+            <div id="orderConfirmCard" class="max-w-md mx-auto text-left bg-cream-50 border border-gold-500/40 rounded-2xl p-4 space-y-1.5 text-sm"></div>
+            <div class="flex flex-wrap justify-center gap-3 pt-2">
+              <button type="button" onclick="copyLastOrderSummary()" class="px-5 py-2.5 rounded-xl bg-emerald-600 text-white font-semibold text-sm hover:bg-emerald-700 shadow">
+                📋 คัดลอกข้อความส่งแชทร้าน
+              </button>
+              <button type="button" onclick="goTrackLastOrder()" class="px-5 py-2.5 rounded-xl bg-navy-900 text-gold-300 font-semibold text-sm hover:bg-navy-800 shadow">
+                📦 เช็กสถานะออเดอร์นี้
+              </button>
+              <button type="button" onclick="resetForNewOrder()" class="px-5 py-2.5 rounded-xl border border-slate-300 text-navy-900 font-semibold text-sm hover:bg-cream-100">
+                + สั่งทำชิ้นใหม่
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ---------- SUB-TAB 2: ORDER TRACKING & QC CONFIRM ---------- -->
+      <div id="custTrackPanel" class="hidden space-y-4">
+        <div class="glass-card rounded-3xl p-5 sm:p-6">
+          <div class="flex flex-col sm:flex-row sm:items-end gap-3 justify-between">
+            <div class="flex-1 max-w-lg">
+              <h2 class="text-lg font-bold text-navy-900 mb-1">ติดตามสถานะการผลิต & ยืนยันรูป QC</h2>
+              <p class="text-xs text-slate-500 mb-3">กรอกรหัสออเดอร์ (เช่น <code class="bg-cream-100 px-1 rounded">KC-6912-002</code>) หรือเบอร์โทรศัพท์ที่สั่งซื้อ</p>
+              <div class="flex gap-2">
+                <input id="trackQuery" type="text" placeholder="รหัสออเดอร์ หรือ เบอร์โทรศัพท์..." onkeydown="if(event.key==='Enter') searchTrackOrder()" class="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-gold-500 focus:outline-none" />
+                <button type="button" onclick="searchTrackOrder()" class="px-5 py-2.5 rounded-xl bg-navy-900 text-gold-300 font-semibold text-sm hover:bg-navy-800 shadow shrink-0">ค้นหา</button>
+              </div>
+            </div>
+            <div class="text-xs text-slate-500 bg-cream-100 px-3 py-2 rounded-xl border border-gold-500/20">
+              ตัวอย่างทดลองค้นหา:
+              <button type="button" onclick="quickTrack('KC-6912-002')" class="underline text-navy-900 font-semibold mx-1">KC-6912-002 (รอยืนยัน QC)</button> ·
+              <button type="button" onclick="quickTrack('KC-6912-001')" class="underline text-navy-900 font-semibold mx-1">KC-6912-001 (ส่งแล้ว)</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="trackResultArea" class="space-y-4"></div>
+      </div>
+    </section>
+
+    <!-- ==================== OWNER MODE ==================== -->
+    <section id="ownerView" class="hidden space-y-5">
+
+      <!-- Owner Login Gate -->
+      <div id="ownerLoginCard" class="max-w-md mx-auto glass-card rounded-3xl p-6 sm:p-8 text-center space-y-4 my-8">
+        <div class="w-16 h-16 rounded-2xl bg-navy-900 text-gold-300 flex items-center justify-center mx-auto shadow-lg">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+          </svg>
+        </div>
+        <div>
+          <h2 class="text-xl font-bold text-navy-900">เข้าสู่ระบบเจ้าของร้าน</h2>
+          <p class="text-xs text-slate-500 mt-1">สำหรับจัดการออเดอร์ อัปโหลดรูป QC พิมพ์ใบปะหน้า และตั้งค่าร้านค้า</p>
+        </div>
+        <div class="space-y-3">
+          <input id="ownerPinInput" type="password" inputmode="numeric" maxlength="10" placeholder="กรอกรหัส PIN (เริ่มต้น: 1234)" onkeydown="if(event.key==='Enter') loginOwner()" class="w-full text-center tracking-widest text-lg font-bold px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-gold-500 focus:outline-none" />
+          <button type="button" onclick="loginOwner()" class="w-full py-3 rounded-xl bg-navy-900 text-gold-300 font-bold text-sm hover:bg-navy-800 shadow transition">
+            ปลดล็อกระบบจัดการร้าน
+          </button>
+          <p class="text-[11px] text-slate-400">PIN เริ่มต้นคือ <b>1234</b> (เปลี่ยนได้ในแท็บตั้งค่าร้านค้า)</p>
+        </div>
+      </div>
+
+      <!-- Owner Dashboard & Management -->
+      <div id="ownerApp" class="hidden space-y-5">
+
+        <!-- Owner Toolbar -->
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="inline-flex flex-wrap bg-white/90 p-1 rounded-2xl border border-gold-500/30 shadow-sm gap-1">
+            <button type="button" data-otab="dashboard" onclick="switchOwnerTab('dashboard')" class="owner-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-navy-900 text-gold-300 shadow">📊 ภาพรวม KPI</button>
+            <button type="button" data-otab="orders" onclick="switchOwnerTab('orders')" class="owner-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-navy-900 hover:bg-cream-100">📋 จัดการออเดอร์</button>
+            <button type="button" data-otab="inventory" onclick="switchOwnerTab('inventory')" class="owner-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-navy-900 hover:bg-cream-100">🧵 สต็อกลายผ้า/อะไหล่</button>
+            <button type="button" data-otab="settings" onclick="switchOwnerTab('settings')" class="owner-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-navy-900 hover:bg-cream-100">⚙️ ตั้งค่าร้านค้า</button>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="exportOrdersCSV()" class="px-3.5 py-2 rounded-xl bg-emerald-700 text-white text-xs font-semibold hover:bg-emerald-800 shadow">
+              ⬇️ ส่งออก CSV (ภาษาไทย)
+            </button>
+            <button type="button" onclick="logoutOwner()" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-navy-900 text-xs font-semibold hover:bg-slate-50">
+              🔒 ล็อกระบบ
+            </button>
+          </div>
+        </div>
+
+        <!-- TAB: DASHBOARD KPI -->
+        <div id="ownerTabDashboard" class="space-y-5">
+          <div id="kpiGrid" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"></div>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="glass-card rounded-3xl p-5">
+              <h3 class="text-sm font-bold text-navy-900 mb-3">ลายผ้าที่ลูกค้าสั่งบ่อยที่สุด (ชิ้น)</h3>
+              <div class="h-64 relative"><canvas id="chartFabrics"></canvas></div>
+            </div>
+            <div class="glass-card rounded-3xl p-5">
+              <h3 class="text-sm font-bold text-navy-900 mb-3">สัดส่วนสถานะออเดอร์</h3>
+              <div class="h-64 relative"><canvas id="chartStatuses"></canvas></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB: ORDERS -->
+        <div id="ownerTabOrders" class="hidden space-y-4">
+          <div class="glass-card rounded-3xl p-4 flex flex-wrap gap-3 items-center justify-between">
+            <div class="flex flex-wrap gap-2 flex-1 min-w-[240px]">
+              <input id="ownerSearch" type="text" oninput="renderOwnerOrders()" placeholder="ค้นหารหัส / ชื่อลูกค้า / เบอร์ / ข้อความปัก..." class="flex-1 min-w-[200px] px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-gold-500" />
+              <select id="ownerStatusFilter" onchange="renderOwnerOrders()" class="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none">
+                <option value="all">ทุกสถานะ</option>
+                <option value="1">1. รับออเดอร์/ตรวจสอบ</option>
+                <option value="2">2. ออกแบบ & ขึ้นงานปัก</option>
+                <option value="3">3. QC & ประกอบอะไหล่</option>
+                <option value="4">4. รอลูกค้ายืนยันรูป QC</option>
+                <option value="5">5. แพ็กส่ง & แจ้งเลขพัสดุ</option>
+              </select>
+            </div>
+            <div class="flex gap-2">
+              <button type="button" onclick="printAllPendingJobs()" class="px-3.5 py-2 rounded-xl bg-navy-900 text-gold-300 text-xs font-semibold hover:bg-navy-800">
+                🖨️ พิมพ์ใบงานผลิตทั้งหมด (A4)
+              </button>
+            </div>
+          </div>
+
+          <div id="ownerOrdersList" class="space-y-3"></div>
+        </div>
+
+        <!-- TAB: INVENTORY -->
+        <div id="ownerTabInventory" class="hidden space-y-4">
+          <div class="glass-card rounded-3xl p-5 space-y-4">
+            <div>
+              <h3 class="text-base font-bold text-navy-900">จัดการสต็อกลายผ้า</h3>
+              <p class="text-xs text-slate-500">กดสลับเปิด/ปิดได้ทันที มีผลแสดงผลแบบเรียลไทม์ที่ฝั่งลูกค้า</p>
+            </div>
+            <div id="invFabricGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+          </div>
+
+          <div class="glass-card rounded-3xl p-5 space-y-4">
+            <div>
+              <h3 class="text-base font-bold text-navy-900">จัดการสต็อกอะไหล่โลหะ</h3>
+              <p class="text-xs text-slate-500">เลือกเปิด/ปิดอะไหล่ที่มีพร้อมส่ง</p>
+            </div>
+            <div id="invHardwareGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+          </div>
+        </div>
+
+        <!-- TAB: SETTINGS -->
+        <div id="ownerTabSettings" class="hidden space-y-4">
+          <div class="glass-card rounded-3xl p-5 sm:p-6 space-y-4">
+            <h3 class="text-base font-bold text-navy-900">ตั้งค่าร้านค้า & การรับชำระเงิน</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+              <div>
+                <label class="block text-xs font-semibold text-navy-900 mb-1">ชื่อร้านค้า</label>
+                <input id="setShopName" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-navy-900 mb-1">ราคาต่อชิ้น (บาท)</label>
+                <input id="setUnitPrice" type="number" min="1" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-navy-900 mb-1">ค่าจัดส่งพัสดุ (บาท)</label>
+                <input id="setShippingFee" type="number" min="0" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-navy-900 mb-1">เบอร์โทรศัพท์ร้าน (คงเลข 0 นำหน้า)</label>
+                <input id="setPhone" type="tel" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-navy-900 mb-1">หมายเลข PromptPay (เบอร์มือถือ 10 หลัก หรือบัตร 13 หลัก)</label>
+                <input id="setPromptPay" type="text" inputmode="numeric" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-navy-900 mb-1">ธนาคาร / เลขบัญชีสำรอง</label>
+                <input id="setBankText" type="text" placeholder="เช่น กสิกรไทย 012-3-45678-9" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-navy-900 mb-1">ชื่อบัญชีรับเงิน</label>
+                <input id="setAccountName" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-navy-900 mb-1">รหัส PIN เจ้าของร้าน</label>
+                <input id="setPin" type="text" maxlength="10" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold text-navy-900 mb-1">ที่อยู่ร้าน / ผู้ส่ง (สำหรับใบปะหน้าพัสดุ)</label>
+                <input id="setShopAddress" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-2 pt-2">
+              <button type="button" onclick="saveSettings()" class="px-6 py-2.5 rounded-xl bg-navy-900 text-gold-300 font-semibold text-sm hover:bg-navy-800 shadow">
+                💾 บันทึกการตั้งค่า
+              </button>
+              <button type="button" onclick="backupJSON()" class="px-4 py-2.5 rounded-xl bg-blue-700 text-white font-semibold text-sm hover:bg-blue-800">
+                📦 สำรองข้อมูล JSON
+              </button>
+              <label class="px-4 py-2.5 rounded-xl bg-amber-600 text-white font-semibold text-sm hover:bg-amber-700 cursor-pointer">
+                📂 นำเข้า JSON
+                <input type="file" accept=".json" class="hidden" onchange="importJSON(event)" />
+              </label>
+              <button type="button" onclick="resetDemoData()" class="px-4 py-2.5 rounded-xl border border-red-300 text-red-700 font-semibold text-sm hover:bg-red-50">
+                🔄 รีเซ็ตข้อมูลตัวอย่าง
+              </button>
+            </div>
+            <p class="text-[11px] text-slate-500">
+              * หมายเหตุ: เว็บนี้ทำงานแบบ Static Client-Side (`localStorage`) บน GitHub Pages ข้อมูลจะถูกบันทึกอยู่ในเบราว์เซอร์เครื่องนี้ แนะนำใช้ปุ่มสำรองข้อมูล JSON เป็นประจำหรือต่อยอดเชื่อม Google Apps Script / Google Sheets ได้ภายหลัง
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================== FOOTER ===================== -->
+  <footer class="mt-8 bg-navy-950 text-slate-300 border-t border-gold-500/40 py-4 px-4 text-center text-xs">
+    <p>
+      © 2026 โปรแกรมสั่งทำพวงกุญแจป้ายชื่อ | พัฒนาโดย
+      <a href="https://krunidblogger.blogspot.com/" target="_blank" rel="noopener noreferrer" class="text-gold-300 hover:underline font-semibold">
+        กฤตัชญ์ วัฒนชาต ทัศนศร | สำนักตักศิลา
+      </a>
+    </p>
+  </footer>
+
+  <!-- ===================== PRINT AREA ===================== -->
+  <div id="printArea"></div>
+
+  <!-- ===================== ORDER DETAIL / QC MODAL ===================== -->
+  <div id="orderModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-gold-500/40">
+      <div class="bg-navy-900 text-white px-5 py-3.5 flex items-center justify-between sticky top-0 z-10">
+        <h3 id="modalTitle" class="font-bold text-gold-300">รายละเอียดออเดอร์</h3>
+        <button type="button" onclick="closeOrderModal()" class="text-white/80 hover:text-white text-xl leading-none px-2">&times;</button>
+      </div>
+      <div id="modalBody" class="p-5 space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- ===================== APPLICATION SCRIPT ===================== -->
+  <script>
+    // ---------- STORAGE KEYS ----------
+    const STORAGE_KEY_ORDERS = 'kritatch_kc_orders_v1';
+    const STORAGE_KEY_SETTINGS = 'kritatch_kc_settings_v1';
+    const STORAGE_KEY_STOCK = 'kritatch_kc_stock_v1';
+
+    // ---------- CATALOG DEFINITIONS ----------
+    const FABRICS = [
+      { id: 'leopard', name: 'ลายเสือ', desc: 'แฟชั่นยอดฮิต', css: 'fabric-leopard', swatch: '#9e6b35' },
+      { id: 'cork', name: 'ลายคอร์กธรรมชาติ', desc: 'วินเทจเท่ๆ', css: 'fabric-cork', swatch: '#9b6434' },
+      { id: 'navy', name: 'แคนวาสกรมท่า', desc: 'เรียบหรู สุภาพ', css: 'fabric-navy', swatch: '#162947' },
+      { id: 'olive', name: 'แคนวาสเขียวขี้ม้า', desc: 'เอิร์ธโทน มินิมอล', css: 'fabric-olive', swatch: '#4f5d3c' },
+      { id: 'beige', name: 'แคนวาสเบจ/กากี', desc: 'ละมุน อ่านง่าย', css: 'fabric-beige', swatch: '#c7ad82' },
+      { id: 'black', name: 'แคนวาสดำ', desc: 'คลาสสิก ดุดัน', css: 'fabric-black', swatch: '#1e2229' },
+      { id: 'denim', name: 'ผ้ายีนส์', desc: 'ลุคสตรีท ทนทาน', css: 'fabric-denim', swatch: '#2e4a6d' },
+      { id: 'camo', name: 'ลายพราง', desc: 'สไตล์ลุยๆ', css: 'fabric-camo', swatch: '#5b6346' }
+    ];
+
+    const FONTS = [
+      { id: 'Kanit', label: 'Kanit (ทันสมัย)' },
+      { id: 'Prompt', label: 'Prompt (คมชัด)' },
+      { id: 'Mali', label: 'Mali (น่ารัก)' },
+      { id: 'Sarabun', label: 'Sarabun (มาตรฐาน)' }
+    ];
+
+    const THREAD_COLORS = [
+      { id: '#ffffff', name: 'ขาว' },
+      { id: '#facc15', name: 'เหลืองทอง' },
+      { id: '#d4a656', name: 'ทองเมทัลลิก' },
+      { id: '#fb923c', name: 'ส้มสด' },
+      { id: '#ef4444', name: 'แดง' },
+      { id: '#f472b6', name: 'ชมพู' },
+      { id: '#38bdf8', name: 'ฟ้า' },
+      { id: '#4ade80', name: 'เขียวมิ้นต์' },
+      { id: '#111827', name: 'ดำ' },
+      { id: '#1e3a8a', name: 'น้ำเงิน' }
+    ];
+
+    const HARDWARES = [
+      { id: 'rainbow', name: 'อะไหล่สีรุ้ง', sub: 'Rainbow (แนะนำ)', cls: 'hw-rainbow', ring: 'ring-rainbow' },
+      { id: 'silver', name: 'สีเงินเงา', sub: 'Silver Chrome', cls: 'hw-silver', ring: 'ring-silver' },
+      { id: 'gold', name: 'สีทองหรู', sub: 'Gold Brass', cls: 'hw-gold', ring: 'ring-gold' },
+      { id: 'black', name: 'สีดำด้าน', sub: 'Matte Black', cls: 'hw-black', ring: 'ring-black' }
+    ];
+
+    const STATUS_META = {
+      1: { label: 'รับออเดอร์ / ตรวจสอบ', short: 'รับออเดอร์', color: 'bg-slate-100 text-slate-700 border-slate-300', dot: '#64748b' },
+      2: { label: 'ออกแบบ & ขึ้นงานปัก', short: 'กำลังปัก', color: 'bg-blue-100 text-blue-800 border-blue-300', dot: '#2563eb' },
+      3: { label: 'QC & ประกอบอะไหล่', short: 'ประกอบอะไหล่', color: 'bg-purple-100 text-purple-800 border-purple-300', dot: '#7c3aed' },
+      4: { label: 'ส่งรูป QC รอลูกค้ายืนยัน', short: 'รอยืนยัน QC', color: 'bg-amber-100 text-amber-800 border-amber-300', dot: '#d97706' },
+      5: { label: 'แพ็กส่ง & แจ้งเลขพัสดุ', short: 'จัดส่งแล้ว', color: 'bg-emerald-100 text-emerald-800 border-emerald-300', dot: '#059669' }
+    };
+
+    const DEFAULT_SETTINGS = {
+      shopName: 'ครูกฤตัชญ์งานปัก',
+      unitPrice: 79,
+      shippingFee: 40,
+      phone: '0812345678',
+      promptPay: '0812345678',
+      bankText: 'พร้อมเพย์ / กสิกรไทย (แก้ไขในตั้งค่าร้าน)',
+      accountName: 'ครูกฤตัชญ์งานปัก (ตัวอย่าง)',
+      shopAddress: 'ครูกฤตัชญ์งานปัก ต.บางโฉลง อ.บางพลี จ.สมุทรปราการ 10540',
+      pin: '1234'
+    };
+
+    // ---------- STATE ----------
+    let settings = {};
+    let stock = { fabrics: {}, hardwares: {} };
+    let orders = [];
+    let currentMode = 'customer';
+    let currentCustomerTab = 'order';
+    let currentStep = 1;
+    let ownerUnlocked = false;
+    let currentOwnerTab = 'dashboard';
+    let lastCreatedOrderId = null;
+    let uploadedSlipDataUrl = '';
+    let fabricChartInstance = null;
+    let statusChartInstance = null;
+
+    let design = {
+      fabricId: 'leopard',
+      text: 'กฤตัชญ์',
+      font: 'Kanit',
+      fontSize: 26,
+      orientation: 'horizontal',
+      threadColor: '#ffffff',
+      borderStyle: 'overlock',
+      borderColor: '#facc15',
+      hardwareId: 'rainbow',
+      qty: 1,
+      shippingType: 'parcel',
+      note: ''
+    };
+
+    // ---------- UTILITIES ----------
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatThaiDateBE(isoStr) {
+      const d = isoStr ? new Date(isoStr) : new Date();
+      if (isNaN(d.getTime())) return String(isoStr || '');
+      const months = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+      const day = d.getDate();
+      const month = months[d.getMonth()];
+      const year = d.getFullYear() + 543;
+      const hh = String(d.getHours()).padStart(2, '0');
+      const mm = String(d.getMinutes()).padStart(2, '0');
+      return `${day} ${month} ${year} (${hh}:${mm} น.)`;
+    }
+
+    function csvCell(val, forceText = false) {
+      const s = String(val === null || val === undefined ? '' : val).replace(/"/g, '""');
+      if (forceText) return `="${s}"`;
+      return `"${s}"`;
+    }
+
+    function getFabric(id) { return FABRICS.find(f => f.id === id) || FABRICS[0]; }
+    function getHardware(id) { return HARDWARES.find(h => h.id === id) || HARDWARES[0]; }
+    function getThreadName(hex) { return (THREAD_COLORS.find(t => t.id.toLowerCase() === String(hex).toLowerCase()) || {}).name || hex; }
+
+    function calcOrderTotals(qty, shippingType) {
+      const unit = Number(settings.unitPrice) || 79;
+      const ship = shippingType === 'pickup' ? 0 : (Number(settings.shippingFee) || 0);
+      const sub = unit * Math.max(1, Number(qty) || 1);
+      return { unit, ship, sub, total: sub + ship };
+    }
+
+    // Generate clean Canvas demo QC photo so owner/customer sees real QC preview out of the box
+    function createDemoQcCanvasDataUrl(labelText, bgColor, threadColor) {
+      const c = document.createElement('canvas');
+      c.width = 480;
+      c.height = 240;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#e9e1d2';
+      ctx.fillRect(0, 0, c.width, c.height);
+      // Keychain strap
+      ctx.fillStyle = bgColor;
+      ctx.fillRect(70, 76, 300, 88);
+      ctx.strokeStyle = '#facc15';
+      ctx.lineWidth = 6;
+      ctx.strokeRect(73, 79, 294, 82);
+      // Rainbow clamp
+      const grad = ctx.createLinearGradient(370, 74, 412, 166);
+      grad.addColorStop(0, '#06d6a0');
+      grad.addColorStop(0.5, '#7209b7');
+      grad.addColorStop(1, '#f72585');
+      ctx.fillStyle = grad;
+      ctx.fillRect(368, 74, 42, 92);
+      // Ring
+      ctx.beginPath();
+      ctx.arc(432, 120, 26, 0, Math.PI * 2);
+      ctx.lineWidth = 7;
+      ctx.strokeStyle = '#9d174d';
+      ctx.stroke();
+      // Text
+      ctx.fillStyle = threadColor;
+      ctx.font = 'bold 28px Kanit, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(labelText, 218, 120);
+      // QC stamp
+      ctx.fillStyle = 'rgba(15, 36, 58, 0.85)';
+      ctx.fillRect(16, 16, 180, 30);
+      ctx.fillStyle = '#edd08d';
+      ctx.font = 'bold 14px sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText('QC SAMPLE • READY', 26, 31);
+      return c.toDataURL('image/jpeg', 0.72);
+    }
+
+    function getSeedOrders() {
+      const demoQc = createDemoQcCanvasDataUrl('ลูกเสือสนามหลวง', '#9b6434', '#facc15');
+      return [
+        {
+          id: 'KC-6912-001',
+          createdAt: '2026-12-18T09:15:00+07:00',
+          customerName: 'คุณกฤตัชญ์ (ตัวอย่าง)',
+          phone: '0812345678',
+          address: '123/4 หมู่บ้านพฤกษา 162 บางนา-ศรีวารี ต.บางโฉลง อ.บางพลี จ.สมุทรปราการ 10540',
+          contact: 'line_kritatch',
+          shippingType: 'parcel',
+          text: 'กฤตัชญ์',
+          fabricId: 'leopard',
+          font: 'Kanit',
+          orientation: 'horizontal',
+          threadColor: '#ffffff',
+          borderStyle: 'overlock',
+          borderColor: '#facc15',
+          hardwareId: 'rainbow',
+          qty: 2,
+          unitPrice: 79,
+          shippingFee: 40,
+          total: 198,
+          note: 'ปักนูนสวยๆ 1 ชิ้นห้อยแก้ว 1 ชิ้นห้อยกุญแจ',
+          status: 5,
+          carrier: 'Flash Express',
+          trackingNo: 'TH0123456789A',
+          slipImg: '',
+          qcImg: '',
+          qcNote: 'ตรวจสอบความแน่นหนาของด้ายและอะไหล่สีรุ้งแล้ว',
+          qcConfirmed: true,
+          qcFeedback: 'แบบสวยถูกใจมากครับ ยืนยันจัดส่งได้เลย'
+        },
+        {
+          id: 'KC-6912-002',
+          createdAt: '2026-12-19T14:20:00+07:00',
+          customerName: 'คุณเจษฎาพงษ์ (ตัวอย่าง)',
+          phone: '0894567890',
+          address: '55/8 ต.บางเสาธง อ.บางเสาธง จ.สมุทรปราการ 10570',
+          contact: 'FB: Jetsadapong',
+          shippingType: 'parcel',
+          text: 'ลูกเสือสนามหลวง',
+          fabricId: 'cork',
+          font: 'Prompt',
+          orientation: 'vertical',
+          threadColor: '#facc15',
+          borderStyle: 'overlock',
+          borderColor: '#facc15',
+          hardwareId: 'rainbow',
+          qty: 1,
+          unitPrice: 79,
+          shippingFee: 40,
+          total: 119,
+          note: 'โพ้งขอบเหลืองทองเข้ากับตัวหนังสือ',
+          status: 4,
+          carrier: '',
+          trackingNo: '',
+          slipImg: '',
+          qcImg: demoQc,
+          qcNote: 'ถ่ายรูป QC เสร็จแล้ว รอลูกค้ากดยืนยันก่อนแพ็กส่งครับ',
+          qcConfirmed: false,
+          qcFeedback: ''
+        },
+        {
+          id: 'KC-6912-003',
+          createdAt: '2026-12-20T10:05:00+07:00',
+          customerName: 'คุณสุดารัตน์ (ตัวอย่าง)',
+          phone: '0823344556',
+          address: '88 ถ.เทพรัตน กม.19 ต.บางโฉลง อ.บางพลี จ.สมุทรปราการ 10540',
+          contact: 'sudarat_k',
+          shippingType: 'parcel',
+          text: 'SUDARAT',
+          fabricId: 'navy',
+          font: 'Prompt',
+          orientation: 'horizontal',
+          threadColor: '#d4a656',
+          borderStyle: 'stitch',
+          borderColor: '#d4a656',
+          hardwareId: 'rainbow',
+          qty: 1,
+          unitPrice: 79,
+          shippingFee: 40,
+          total: 119,
+          note: 'อักษรตัวพิมพ์ใหญ่ทั้งหมด',
+          status: 2,
+          carrier: '',
+          trackingNo: '',
+          slipImg: '',
+          qcImg: '',
+          qcNote: '',
+          qcConfirmed: false,
+          qcFeedback: ''
+        },
+        {
+          id: 'KC-6912-004',
+          createdAt: '2026-12-20T16:40:00+07:00',
+          customerName: 'คุณพลอยไพลิน (ตัวอย่าง)',
+          phone: '0641122334',
+          address: 'รับหน้าร้านบางพลี',
+          contact: 'ploy_narak',
+          shippingType: 'pickup',
+          text: 'น้องพลอย',
+          fabricId: 'beige',
+          font: 'Mali',
+          orientation: 'horizontal',
+          threadColor: '#fb923c',
+          borderStyle: 'stitch',
+          borderColor: '#fb923c',
+          hardwareId: 'gold',
+          qty: 1,
+          unitPrice: 79,
+          shippingFee: 0,
+          total: 79,
+          note: '',
+          status: 1,
+          carrier: '',
+          trackingNo: '',
+          slipImg: '',
+          qcImg: '',
+          qcNote: '',
+          qcConfirmed: false,
+          qcFeedback: ''
+        }
+      ];
+    }
+
+    function loadData() {
+      try {
+        const s = JSON.parse(localStorage.getItem(STORAGE_KEY_SETTINGS));
+        settings = { ...DEFAULT_SETTINGS, ...(s || {}) };
+      } catch {
+        settings = { ...DEFAULT_SETTINGS };
+      }
+
+      try {
+        const st = JSON.parse(localStorage.getItem(STORAGE_KEY_STOCK));
+        stock = st && st.fabrics && st.hardwares ? st : { fabrics: {}, hardwares: {} };
+      } catch {
+        stock = { fabrics: {}, hardwares: {} };
+      }
+      FABRICS.forEach(f => { if (stock.fabrics[f.id] === undefined) stock.fabrics[f.id] = true; });
+      HARDWARES.forEach(h => { if (stock.hardwares[h.id] === undefined) stock.hardwares[h.id] = true; });
+
+      try {
+        const o = JSON.parse(localStorage.getItem(STORAGE_KEY_ORDERS));
+        if (Array.isArray(o) && o.length > 0) {
+          orders = o;
+        } else {
+          orders = getSeedOrders();
+          saveOrders();
+        }
+      } catch {
+        orders = getSeedOrders();
+        saveOrders();
+      }
+    }
+
+    function saveOrders() {
+      try {
+        localStorage.setItem(STORAGE_KEY_ORDERS, JSON.stringify(orders));
+        return true;
+      } catch (e) {
+        Swal.fire({
+          icon: 'warning',
+          title: 'พื้นที่จัดเก็บเต็ม',
+          text: 'รูปภาพในเครื่องมีขนาดรวมมากเกินไป แนะนำลบออเดอร์เก่าหรือสำรองข้อมูล JSON ครับ'
+        });
+        return false;
+      }
+    }
+
+    function saveSettingsStorage() {
+      localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(settings));
+    }
+
+    function saveStockStorage() {
+      localStorage.setItem(STORAGE_KEY_STOCK, JSON.stringify(stock));
+    }
+
+    // ---------- IMAGE COMPRESSION ----------
+    function compressImageFile(file, maxDim = 640, quality = 0.68) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('อ่านไฟล์ภาพไม่สำเร็จ'));
+        reader.onload = ev => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('รูปแบบไฟล์ไม่รองรับ'));
+          img.onload = () => {
+            let w = img.width;
+            let h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w >= h) { h = Math.round(h * maxDim / w); w = maxDim; }
+              else { w = Math.round(w * maxDim / h); h = maxDim; }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // ---------- PROMPTPAY EMVCo PAYLOAD + CRC16 ----------
+    function crc16Ccitt(str) {
+      let crc = 0xFFFF;
+      for (let i = 0; i < str.length; i++) {
+        crc ^= (str.charCodeAt(i) << 8);
+        for (let j = 0; j < 8; j++) {
+          if (crc & 0x8000) crc = ((crc << 1) ^ 0x1021) & 0xFFFF;
+          else crc = (crc << 1) & 0xFFFF;
+        }
+      }
+      return crc.toString(16).toUpperCase().padStart(4, '0');
+    }
+
+    function tlv(id, val) {
+      const len = String(val.length).padStart(2, '0');
+      return `${id}${len}${val}`;
+    }
+
+    function buildPromptPayPayload(targetRaw, amount) {
+      const digits = String(targetRaw || '').replace(/\D/g, '');
+      if (!digits) return '';
+      let targetTag = '';
+      if (digits.length === 10 && digits.startsWith('0')) {
+        targetTag = tlv('01', '0066' + digits.substring(1));
+      } else if (digits.length === 13) {
+        targetTag = tlv('02', digits);
+      } else if (digits.length === 15) {
+        targetTag = tlv('03', digits);
+      } else {
+        targetTag = tlv('01', digits);
+      }
+
+      const merchantInfo = tlv('00', 'A000000677010111') + targetTag;
+      let payload = tlv('00', '01')
+        + tlv('01', amount > 0 ? '12' : '11')
+        + tlv('29', merchantInfo)
+        + tlv('58', 'TH')
+        + tlv('53', '764');
+      if (amount > 0) {
+        payload += tlv('54', Number(amount).toFixed(2));
+      }
+      payload += '6304';
+      return payload + crc16Ccitt(payload);
+    }
+
+    function renderPromptPayQR() {
+      const totals = calcOrderTotals(design.qty, design.shippingType);
+      const box = document.getElementById('promptpayQrBox');
+      const amtEl = document.getElementById('qrAmountText');
+      if (amtEl) amtEl.textContent = `${totals.total.toFixed(2)}฿`;
+      if (!box) return;
+
+      box.innerHTML = '';
+      const payload = buildPromptPayPayload(settings.promptPay, totals.total);
+      if (typeof QRCode !== 'undefined' && payload) {
+        new QRCode(box, {
+          text: payload,
+          width: 148,
+          height: 148,
+          colorDark: '#0a1929',
+          colorLight: '#ffffff',
+          correctLevel: QRCode.CorrectLevel.M
+        });
+      } else {
+        box.innerHTML = `<div class="text-[11px] text-slate-600 text-center p-2">โอนเข้า PromptPay:<br><b>${escapeHtml(settings.promptPay)}</b><br>ยอด ${totals.total.toFixed(2)}฿</div>`;
+      }
+
+      const bankBox = document.getElementById('bankInfoBox');
+      if (bankBox) {
+        bankBox.innerHTML = `
+          <div><span class="text-slate-500">PromptPay:</span> <b class="text-navy-900 select-all">${escapeHtml(settings.promptPay)}</b></div>
+          <div><span class="text-slate-500">ธนาคาร:</span> ${escapeHtml(settings.bankText)}</div>
+          <div><span class="text-slate-500">ชื่อบัญชี:</span> <b>${escapeHtml(settings.accountName)}</b></div>
+          <div><span class="text-slate-500">ยอดโอน:</span> <b class="text-red-700">${totals.total.toFixed(2)} บาท</b></div>
+        `;
+      }
+    }
+
+    // ---------- MODE & TAB SWITCHING ----------
+    function switchMode(mode) {
+      currentMode = mode;
+      const btnC = document.getElementById('btnModeCustomer');
+      const btnO = document.getElementById('btnModeOwner');
+      const viewC = document.getElementById('customerView');
+      const viewO = document.getElementById('ownerView');
+
+      if (mode === 'customer') {
+        btnC.classList.add('active');
+        btnO.classList.remove('active');
+        viewC.classList.remove('hidden');
+        viewO.classList.add('hidden');
+        renderCatalogGrids();
+        renderLivePreview();
+      } else {
+        btnO.classList.add('active');
+        btnC.classList.remove('active');
+        viewO.classList.remove('hidden');
+        viewC.classList.add('hidden');
+        if (ownerUnlocked) {
+          document.getElementById('ownerLoginCard').classList.add('hidden');
+          document.getElementById('ownerApp').classList.remove('hidden');
+          renderOwnerCurrentTab();
+        } else {
+          document.getElementById('ownerLoginCard').classList.remove('hidden');
+          document.getElementById('ownerApp').classList.add('hidden');
+        }
+      }
+    }
+
+    function switchCustomerTab(tab) {
+      currentCustomerTab = tab;
+      const tOrder = document.getElementById('custTabOrder');
+      const tTrack = document.getElementById('custTabTrack');
+      const pOrder = document.getElementById('custOrderPanel');
+      const pTrack = document.getElementById('custTrackPanel');
+
+      if (tab === 'order') {
+        tOrder.className = 'px-4 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-2 bg-navy-900 text-gold-300 shadow';
+        tTrack.className = 'px-4 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-2 text-navy-900 hover:bg-cream-100';
+        pOrder.classList.remove('hidden');
+        pTrack.classList.add('hidden');
+      } else {
+        tTrack.className = 'px-4 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-2 bg-navy-900 text-gold-300 shadow';
+        tOrder.className = 'px-4 py-2 rounded-xl text-sm font-semibold transition flex items-center gap-2 text-navy-900 hover:bg-cream-100';
+        pTrack.classList.remove('hidden');
+        pOrder.classList.add('hidden');
+      }
+    }
+
+    function goStep(step) {
+      currentStep = step;
+      for (let i = 1; i <= 5; i++) {
+        const panel = document.getElementById(`stepPanel${i}`);
+        const pill = document.getElementById(`pillStep${i}`);
+        if (panel) panel.classList.toggle('hidden', i !== step);
+        if (pill) pill.classList.toggle('active', i === step);
+      }
+      if (step === 4) {
+        renderPromptPayQR();
+      }
+    }
+
+    // ---------- CUSTOMER DESIGN RENDERING ----------
+    function renderHeaderBranding() {
+      document.getElementById('headerShopTitle').textContent = settings.shopName || DEFAULT_SETTINGS.shopName;
+      document.getElementById('headerPriceBadge').textContent = `เพียง ${settings.unitPrice}฿`;
+      document.getElementById('previewUnitPrice').textContent = `${settings.unitPrice}.-`;
+      const shipOpt = document.getElementById('shipFeeOption');
+      if (shipOpt) shipOpt.textContent = `จัดส่งพัสดุทั่วประเทศ (+${settings.shippingFee}฿)`;
+    }
+
+    function renderCatalogGrids() {
+      // Ensure current selected fabric/hardware is available if possible
+      if (!stock.fabrics[design.fabricId]) {
+        const avail = FABRICS.find(f => stock.fabrics[f.id]);
+        if (avail) design.fabricId = avail.id;
+      }
+      if (!stock.hardwares[design.hardwareId]) {
+        const avail = HARDWARES.find(h => stock.hardwares[h.id]);
+        if (avail) design.hardwareId = avail.id;
+      }
+
+      // Fabrics
+      const fg = document.getElementById('fabricGrid');
+      fg.innerHTML = FABRICS.map(f => {
+        const inStock = !!stock.fabrics[f.id];
+        const selected = design.fabricId === f.id;
+        return `
+          <button
+            type="button"
+            ${inStock ? `onclick="updateDesign('fabricId','${f.id}')"` : 'disabled'}
+            class="relative text-left rounded-2xl p-2 border-2 transition ${selected ? 'border-gold-500 ring-2 ring-gold-300 bg-amber-50/70 shadow-md' : 'border-slate-200 bg-white hover:border-gold-400'} ${!inStock ? 'opacity-45 cursor-not-allowed grayscale' : ''}"
+          >
+            <div class="h-14 rounded-xl ${f.css} border border-black/15 shadow-inner mb-2"></div>
+            <div class="text-xs font-bold text-navy-900 leading-tight">${escapeHtml(f.name)}</div>
+            <div class="text-[10px] text-slate-500">${inStock ? escapeHtml(f.desc) : 'หมดชั่วคราว'}</div>
+            ${selected ? '<span class="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-navy-900 text-gold-300 text-[10px] flex items-center justify-center font-bold">✓</span>' : ''}
+          </button>
+        `;
+      }).join('');
+
+      // Fonts
+      const fontG = document.getElementById('fontGrid');
+      fontG.innerHTML = FONTS.map(ft => {
+        const active = design.font === ft.id;
+        return `
+          <button
+            type="button"
+            onclick="updateDesign('font','${ft.id}')"
+            style="font-family: '${ft.id}', sans-serif;"
+            class="px-3 py-2.5 rounded-xl border-2 text-center transition ${active ? 'border-gold-500 bg-navy-900 text-gold-300 shadow' : 'border-slate-200 bg-white text-navy-900 hover:border-gold-400'}"
+          >
+            <div class="text-base font-bold">${escapeHtml(design.text ? design.text.slice(0, 8) : 'กฤตัชญ์')}</div>
+            <div class="text-[10px] opacity-80 font-prompt">${escapeHtml(ft.label)}</div>
+          </button>
+        `;
+      }).join('');
+
+      // Threads
+      const tg = document.getElementById('threadGrid');
+      tg.innerHTML = THREAD_COLORS.map(t => {
+        const active = design.threadColor === t.id;
+        return `
+          <button
+            type="button"
+            title="${escapeHtml(t.name)}"
+            onclick="updateDesign('threadColor','${t.id}')"
+            class="w-9 h-9 rounded-full border-2 transition flex items-center justify-center shadow-sm ${active ? 'scale-110 border-navy-900 ring-2 ring-gold-400' : 'border-white hover:scale-105'}"
+            style="background:${t.id}"
+          >
+            ${active ? `<span class="text-xs font-bold ${t.id === '#ffffff' || t.id === '#facc15' || t.id === '#4ade80' ? 'text-navy-900' : 'text-white'}">✓</span>` : ''}
+          </button>
+        `;
+      }).join('');
+      document.getElementById('selectedThreadLabel').textContent = getThreadName(design.threadColor);
+
+      // Border Style buttons
+      document.querySelectorAll('.border-opt').forEach(btn => {
+        const active = btn.dataset.border === design.borderStyle;
+        btn.className = `border-opt py-2 rounded-xl border text-xs font-semibold transition ${active ? 'bg-navy-900 text-gold-300 border-navy-900' : 'bg-white text-navy-900 border-slate-300 hover:bg-cream-100'}`;
+      });
+
+      // Border colors
+      const bg = document.getElementById('borderColorGrid');
+      bg.innerHTML = THREAD_COLORS.slice(0, 8).map(t => {
+        const active = design.borderColor === t.id;
+        return `
+          <button
+            type="button"
+            title="${escapeHtml(t.name)}"
+            onclick="updateDesign('borderColor','${t.id}')"
+            class="w-7 h-7 rounded-full border-2 transition ${active ? 'scale-110 border-navy-900 ring-2 ring-gold-400' : 'border-white'}"
+            style="background:${t.id}"
+          ></button>
+        `;
+      }).join('');
+      document.getElementById('selectedBorderLabel').textContent = getThreadName(design.borderColor);
+
+      // Hardwares
+      const hg = document.getElementById('hardwareGrid');
+      hg.innerHTML = HARDWARES.map(h => {
+        const inStock = !!stock.hardwares[h.id];
+        const active = design.hardwareId === h.id;
+        return `
+          <button
+            type="button"
+            ${inStock ? `onclick="updateDesign('hardwareId','${h.id}')"` : 'disabled'}
+            class="p-2.5 rounded-2xl border-2 text-center transition ${active ? 'border-gold-500 bg-amber-50/70 shadow' : 'border-slate-200 bg-white hover:border-gold-400'} ${!inStock ? 'opacity-45 cursor-not-allowed grayscale' : ''}"
+          >
+            <div class="w-10 h-10 rounded-full mx-auto mb-1.5 ${h.cls} border border-black/10"></div>
+            <div class="text-xs font-bold text-navy-900 leading-tight">${escapeHtml(h.name)}</div>
+            <div class="text-[10px] text-slate-500">${inStock ? escapeHtml(h.sub) : 'หมดชั่วคราว'}</div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function updateDesign(key, value) {
+      design[key] = value;
+      if (key === 'text') {
+        document.getElementById('charCount').textContent = `${String(value).length}/24`;
+      }
+      renderCatalogGrids();
+      renderLivePreview();
+      if (currentStep === 4) renderPromptPayQR();
+    }
+
+    function applyQuickText(txt) {
+      design.text = txt;
+      document.getElementById('inputEmbText').value = txt;
+      document.getElementById('charCount').textContent = `${txt.length}/24`;
+      renderCatalogGrids();
+      renderLivePreview();
+    }
+
+    function setOrientation(ori) {
+      design.orientation = ori;
+      const isH = ori === 'horizontal';
+      document.getElementById('orientHoriz').className = `px-3 py-1 rounded-lg text-xs font-semibold transition ${isH ? 'bg-navy-900 text-gold-300' : 'text-navy-900'}`;
+      document.getElementById('orientVert').className = `px-3 py-1 rounded-lg text-xs font-semibold transition ${!isH ? 'bg-navy-900 text-gold-300' : 'text-navy-900'}`;
+      document.getElementById('formOrientH').className = `py-2 rounded-xl border text-xs font-semibold ${isH ? 'bg-navy-900 text-gold-300 border-navy-900' : 'bg-white text-navy-900 border-slate-300'}`;
+      document.getElementById('formOrientV').className = `py-2 rounded-xl border text-xs font-semibold ${!isH ? 'bg-navy-900 text-gold-300 border-navy-900' : 'bg-white text-navy-900 border-slate-300'}`;
+      renderLivePreview();
+    }
+
+    function changeQty(delta) {
+      setQty((Number(design.qty) || 1) + delta);
+    }
+
+    function setQty(val) {
+      const n = Math.max(1, Math.min(100, parseInt(val, 10) || 1));
+      design.qty = n;
+      document.getElementById('inputQty').value = n;
+      renderLivePreview();
+      if (currentStep === 4) renderPromptPayQR();
+    }
+
+    function updateShippingType(type) {
+      design.shippingType = type;
+      renderLivePreview();
+      if (currentStep === 4) renderPromptPayQR();
+    }
+
+    function renderLivePreview() {
+      const fabric = getFabric(design.fabricId);
+      const hw = getHardware(design.hardwareId);
+      const displayTxt = design.text && design.text.trim() ? design.text.trim() : 'ชื่อของคุณ';
+
+      let borderCss = 'border: none;';
+      if (design.borderStyle === 'overlock') {
+        borderCss = `border: 5px solid ${design.borderColor}; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.28), 0 8px 18px rgba(0,0,0,0.28);`;
+      } else if (design.borderStyle === 'stitch') {
+        borderCss = `border: 2px dashed ${design.borderColor}; outline: 3px solid rgba(0,0,0,0.12); outline-offset: -6px; box-shadow: 0 8px 18px rgba(0,0,0,0.26);`;
+      } else {
+        borderCss = `box-shadow: inset 0 0 10px rgba(0,0,0,0.22), 0 8px 18px rgba(0,0,0,0.26);`;
+      }
+
+      const mockup = document.getElementById('keychainMockup');
+      if (design.orientation === 'horizontal') {
+        mockup.className = 'flex items-center transition-all duration-300 -rotate-2';
+        mockup.innerHTML = `
+          <div class="${fabric.css} w-[235px] sm:w-[270px] h-[68px] rounded-l-md flex items-center justify-center px-4 overflow-hidden relative" style="${borderCss}">
+            <span class="embroidery-text font-bold truncate select-none" style="font-family:'${design.font}',sans-serif; color:${design.threadColor}; font-size:${design.fontSize}px;">
+              ${escapeHtml(displayTxt)}
+            </span>
+          </div>
+          <div class="${hw.cls} w-[26px] h-[72px] rounded-r-md flex flex-col justify-between py-2.5 items-center -ml-0.5 shrink-0">
+            <span class="w-2.5 h-2.5 rounded-full bg-white/35 border border-black/30"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-white/35 border border-black/30"></span>
+          </div>
+          <div class="${hw.ring} w-[46px] h-[46px] rounded-full -ml-2 shrink-0 bg-transparent"></div>
+        `;
+      } else {
+        mockup.className = 'flex flex-col items-center transition-all duration-300';
+        mockup.innerHTML = `
+          <div class="${hw.ring} w-[42px] h-[42px] rounded-full -mb-2 shrink-0"></div>
+          <div class="${hw.cls} h-[24px] w-[66px] rounded-t-md flex justify-between px-3 items-center -mb-0.5 z-10">
+            <span class="w-2.5 h-2.5 rounded-full bg-white/35 border border-black/30"></span>
+            <span class="w-2.5 h-2.5 rounded-full bg-white/35 border border-black/30"></span>
+          </div>
+          <div class="${fabric.css} w-[62px] h-[196px] rounded-b-md flex items-center justify-center py-3 overflow-hidden relative" style="${borderCss}">
+            <span class="embroidery-text font-bold whitespace-nowrap select-none" style="writing-mode: vertical-rl; transform: rotate(180deg); font-family:'${design.font}',sans-serif; color:${design.threadColor}; font-size:${Math.min(22, design.fontSize - 3)}px;">
+              ${escapeHtml(displayTxt)}
+            </span>
+          </div>
+        `;
+      }
+
+      const borderText = design.borderStyle === 'overlock' ? 'โพ้งขอบ' : design.borderStyle === 'stitch' ? 'เย็บเดินเส้น' : 'ขอบเรียบ';
+      document.getElementById('previewSpecChips').innerHTML = `
+        <span class="px-2.5 py-1 rounded-full bg-cream-100 border border-gold-500/30 text-navy-900">🧵 ${escapeHtml(fabric.name)}</span>
+        <span class="px-2.5 py-1 rounded-full bg-cream-100 border border-gold-500/30 text-navy-900">🔤 ${escapeHtml(design.font)}</span>
+        <span class="px-2.5 py-1 rounded-full bg-cream-100 border border-gold-500/30 text-navy-900">✨ ด้าย${escapeHtml(getThreadName(design.threadColor))}</span>
+        <span class="px-2.5 py-1 rounded-full bg-cream-100 border border-gold-500/30 text-navy-900">🪡 ${borderText}</span>
+        <span class="px-2.5 py-1 rounded-full bg-cream-100 border border-gold-500/30 text-navy-900">🌈 ${escapeHtml(hw.name)}</span>
+      `;
+
+      const totals = calcOrderTotals(design.qty, design.shippingType);
+      document.getElementById('previewPriceDetail').textContent =
+        `${design.qty} ชิ้น × ${totals.unit}฿ ${totals.ship > 0 ? `+ ส่ง ${totals.ship}฿` : '+ รับหน้าร้านฟรี'}`;
+      document.getElementById('previewGrandTotal').textContent = `${totals.total.toLocaleString()}฿`;
+    }
+
+    // ---------- SLIP UPLOAD ----------
+    async function handleSlipUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      try {
+        uploadedSlipDataUrl = await compressImageFile(file, 640, 0.65);
+        document.getElementById('slipPreviewImg').src = uploadedSlipDataUrl;
+        document.getElementById('slipPreviewWrap').classList.remove('hidden');
+      } catch (e) {
+        Swal.fire({ icon: 'error', title: 'อัปโหลดไม่สำเร็จ', text: e.message });
+      }
+    }
+
+    function clearSlip() {
+      uploadedSlipDataUrl = '';
+      document.getElementById('inputSlipFile').value = '';
+      document.getElementById('slipPreviewWrap').classList.add('hidden');
+    }
+
+    // ---------- SUBMIT ORDER ----------
+    function generateOrderId() {
+      const now = new Date();
+      const yy = String(now.getFullYear() + 543).slice(-2);
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const prefix = `KC-${yy}${mm}-`;
+      let maxNum = 0;
+      orders.forEach(o => {
+        if (String(o.id).startsWith(prefix)) {
+          const n = parseInt(String(o.id).slice(prefix.length), 10);
+          if (!isNaN(n) && n > maxNum) maxNum = n;
+        }
+      });
+      return prefix + String(maxNum + 1).padStart(3, '0');
+    }
+
+    function submitOrder() {
+      const name = document.getElementById('custName').value.trim();
+      const phone = document.getElementById('custPhone').value.trim(); // keep as string with leading 0
+      const address = document.getElementById('custAddress').value.trim();
+      const contact = document.getElementById('custContact').value.trim();
+      const embText = (design.text || '').trim();
+
+      if (!embText) {
+        goStep(2);
+        return Swal.fire({ icon: 'warning', title: 'กรุณาระบุชื่อที่จะปัก', text: 'กลับไปขั้นตอนที่ 2 เพื่อกรอกข้อความที่ต้องการครับ' });
+      }
+      if (!name || !phone || !address) {
+        return Swal.fire({ icon: 'warning', title: 'กรอกข้อมูลจัดส่งไม่ครบ', text: 'กรุณากรอก ชื่อผู้รับ เบอร์โทรศัพท์ และที่อยู่จัดส่ง ให้ครบถ้วนครับ' });
+      }
+
+      const totals = calcOrderTotals(design.qty, design.shippingType);
+      const newOrder = {
+        id: generateOrderId(),
+        createdAt: new Date().toISOString(),
+        customerName: name,
+        phone: String(phone), // strictly text
+        address,
+        contact,
+        shippingType: design.shippingType,
+        text: embText,
+        fabricId: design.fabricId,
+        font: design.font,
+        orientation: design.orientation,
+        threadColor: design.threadColor,
+        borderStyle: design.borderStyle,
+        borderColor: design.borderColor,
+        hardwareId: design.hardwareId,
+        qty: design.qty,
+        unitPrice: totals.unit,
+        shippingFee: totals.ship,
+        total: totals.total,
+        note: design.note,
+        status: 1,
+        carrier: '',
+        trackingNo: '',
+        slipImg: uploadedSlipDataUrl,
+        qcImg: '',
+        qcNote: '',
+        qcConfirmed: false,
+        qcFeedback: ''
+      };
+
+      orders.unshift(newOrder);
+      if (!saveOrders()) {
+        orders.shift();
+        return;
+      }
+
+      lastCreatedOrderId = newOrder.id;
+      const fab = getFabric(newOrder.fabricId);
+      const hw = getHardware(newOrder.hardwareId);
+      document.getElementById('orderConfirmCard').innerHTML = `
+        <div class="flex justify-between items-center border-b border-gold-500/30 pb-2">
+          <span class="text-slate-500 text-xs">รหัสออเดอร์</span>
+          <b class="text-lg text-navy-900 select-all">${escapeHtml(newOrder.id)}</b>
+        </div>
+        <div><span class="text-slate-500">ข้อความปัก:</span> <b>${escapeHtml(newOrder.text)}</b> (${newOrder.qty} ชิ้น)</div>
+        <div><span class="text-slate-500">รายละเอียด:</span> ${escapeHtml(fab.name)} • ด้าย${escapeHtml(getThreadName(newOrder.threadColor))} • ${escapeHtml(hw.name)}</div>
+        <div><span class="text-slate-500">ผู้รับ:</span> ${escapeHtml(newOrder.customerName)} (${escapeHtml(newOrder.phone)})</div>
+        <div><span class="text-slate-500">ยอดชำระ:</span> <b class="text-red-700">${newOrder.total.toLocaleString()}฿</b> ${newOrder.slipImg ? '<span class="text-emerald-700 text-xs">(แนบสลิปแล้ว)</span>' : '<span class="text-amber-700 text-xs">(ยังไม่แนบสลิป)</span>'}</div>
+        <div class="text-xs text-slate-500 pt-1">สั่งเมื่อ: ${formatThaiDateBE(newOrder.createdAt)}</div>
+      `;
+
+      goStep(5);
+      Swal.fire({
+        icon: 'success',
+        title: 'บันทึกออเดอร์สำเร็จ!',
+        text: `รหัสออเดอร์ของคุณคือ ${newOrder.id}`,
+        timer: 2000,
+        showConfirmButton: false
+      });
+    }
+
+    function copyLastOrderSummary() {
+      const o = orders.find(x => x.id === lastCreatedOrderId);
+      if (!o) return;
+      const fab = getFabric(o.fabricId);
+      const hw = getHardware(o.hardwareId);
+      const msg = [
+        `🛒 สั่งทำพวงกุญแจป้ายชื่อ (${settings.shopName})`,
+        `รหัสออเดอร์: ${o.id}`,
+        `ข้อความปัก: ${o.text} (${o.orientation === 'horizontal' ? 'แนวนอน' : 'แนวตั้ง'})`,
+        `ลายผ้า: ${fab.name} | ฟอนต์: ${o.font}`,
+        `สีด้าย: ${getThreadName(o.threadColor)} | อะไหล่: ${hw.name}`,
+        `จำนวน: ${o.qty} ชิ้น | ยอดรวม: ${o.total}฿`,
+        `ผู้รับ: ${o.customerName} โทร: ${o.phone}`,
+        `ที่อยู่: ${o.address}`,
+        o.note ? `หมายเหตุ: ${o.note}` : ''
+      ].filter(Boolean).join('\n');
+
+      navigator.clipboard?.writeText(msg).then(() => {
+        Swal.fire({ icon: 'success', title: 'คัดลอกข้อความแล้ว', text: 'นำไปวางในแชท LINE หรือ Messenger ร้านค้าได้เลยครับ', timer: 1800, showConfirmButton: false });
+      }).catch(() => {
+        Swal.fire({ title: 'ข้อความออเดอร์', input: 'textarea', inputValue: msg });
+      });
+    }
+
+    function goTrackLastOrder() {
+      switchCustomerTab('track');
+      if (lastCreatedOrderId) quickTrack(lastCreatedOrderId);
+    }
+
+    function resetForNewOrder() {
+      clearSlip();
+      document.getElementById('inputNote').value = '';
+      design.note = '';
+      goStep(1);
+    }
+
+    // ---------- CUSTOMER TRACKING & QC CONFIRM ----------
+    function quickTrack(q) {
+      document.getElementById('trackQuery').value = q;
+      searchTrackOrder();
+    }
+
+    function searchTrackOrder() {
+      const q = document.getElementById('trackQuery').value.trim().toLowerCase();
+      const area = document.getElementById('trackResultArea');
+      if (!q) {
+        area.innerHTML = `<div class="glass-card rounded-2xl p-6 text-center text-slate-500 text-sm">กรุณากรอกรหัสออเดอร์หรือเบอร์โทรศัพท์ครับ</div>`;
+        return;
+      }
+
+      const matches = orders.filter(o =>
+        String(o.id).toLowerCase().includes(q) ||
+        String(o.phone).replace(/\D/g, '').includes(q.replace(/\D/g, '') || '___NO___')
+      );
+
+      if (matches.length === 0) {
+        area.innerHTML = `<div class="glass-card rounded-2xl p-8 text-center text-slate-500">ไม่พบออเดอร์ที่ตรงกับ "<b>${escapeHtml(q)}</b>" กรุณาตรวจสอบรหัสอีกครั้งครับ</div>`;
+        return;
+      }
+
+      area.innerHTML = matches.map(o => renderTrackCard(o)).join('');
+    }
+
+    function renderTrackCard(o) {
+      const fab = getFabric(o.fabricId);
+      const hw = getHardware(o.hardwareId);
+      const steps = [1, 2, 3, 4, 5];
+
+      const stepperHtml = steps.map(s => {
+        const done = o.status >= s;
+        const curr = o.status === s;
+        return `
+          <div class="flex flex-col items-center text-center flex-1 min-w-[60px]">
+            <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold border-2 transition ${done ? 'bg-navy-900 text-gold-300 border-gold-500' : 'bg-white text-slate-400 border-slate-300'} ${curr ? 'ring-4 ring-gold-300/60 scale-105' : ''}">
+              ${done ? '✓' : s}
+            </div>
+            <div class="text-[10px] mt-1 font-semibold ${done ? 'text-navy-900' : 'text-slate-400'}">${STATUS_META[s].short}</div>
+          </div>
+        `;
+      }).join('');
+
+      let qcSection = '';
+      if (o.qcImg) {
+        qcSection = `
+          <div class="mt-4 rounded-2xl border-2 border-amber-300 bg-amber-50/70 p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="font-bold text-sm text-navy-900">📸 รูป QC ตรวจสอบชิ้นงานก่อนจัดส่ง</div>
+              ${o.qcConfirmed
+                ? '<span class="px-2.5 py-1 rounded-full bg-emerald-600 text-white text-xs font-bold">✓ ลูกค้ายืนยันแบบแล้ว</span>'
+                : '<span class="px-2.5 py-1 rounded-full bg-amber-500 text-white text-xs font-bold">รอยืนยัน</span>'}
+            </div>
+            <div class="flex flex-col sm:flex-row gap-4 items-start">
+              <img src="${o.qcImg}" alt="รูป QC งานปัก" class="w-full sm:w-64 rounded-xl border border-gold-500/40 shadow object-cover" />
+              <div class="flex-1 space-y-2 text-xs">
+                <div class="text-slate-700"><b>ข้อความจากร้าน:</b> ${escapeHtml(o.qcNote || 'ตรวจสอบงานเรียบร้อยแล้ว กรุณาตรวจสอบตัวสะกดและสีด้ายครับ')}</div>
+                ${o.qcFeedback ? `<div class="bg-white p-2.5 rounded-xl border text-slate-700"><b>ข้อความตอบกลับของคุณ:</b> ${escapeHtml(o.qcFeedback)}</div>` : ''}
+                ${!o.qcConfirmed ? `
+                  <div class="flex flex-wrap gap-2 pt-2">
+                    <button type="button" onclick="confirmQc('${o.id}', true)" class="px-4 py-2 rounded-xl bg-emerald-600 text-white font-bold text-xs hover:bg-emerald-700 shadow">✅ ยืนยันแบบสวยถูกต้อง พร้อมส่ง</button>
+                    <button type="button" onclick="confirmQc('${o.id}', false)" class="px-4 py-2 rounded-xl bg-white border border-red-300 text-red-700 font-bold text-xs hover:bg-red-50">✏️ แจ้งขอแก้ไข</button>
+                  </div>
+                ` : ''}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="glass-card rounded-3xl p-5 space-y-4">
+          <div class="flex flex-wrap items-start justify-between gap-2 border-b border-gold-500/25 pb-3">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-lg font-bold text-navy-900">${escapeHtml(o.id)}</span>
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold border ${STATUS_META[o.status].color}">${STATUS_META[o.status].label}</span>
+              </div>
+              <div class="text-xs text-slate-500 mt-0.5">สั่งเมื่อ ${formatThaiDateBE(o.createdAt)} • ผู้รับ: ${escapeHtml(o.customerName)}</div>
+            </div>
+            <div class="text-right">
+              <div class="text-lg font-bold text-red-700">${Number(o.total).toLocaleString()}฿</div>
+              <div class="text-[11px] text-slate-500">${o.qty} ชิ้น</div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1 overflow-x-auto pb-1">${stepperHtml}</div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs bg-cream-50 p-3.5 rounded-2xl border border-gold-500/20">
+            <div><span class="text-slate-500">ข้อความปัก:</span> <b class="text-navy-900">${escapeHtml(o.text)}</b> (${o.orientation === 'horizontal' ? 'แนวนอน' : 'แนวตั้ง'})</div>
+            <div><span class="text-slate-500">ลายผ้า:</span> ${escapeHtml(fab.name)} • อะไหล่: ${escapeHtml(hw.name)}</div>
+            <div><span class="text-slate-500">สีด้าย:</span> ${escapeHtml(getThreadName(o.threadColor))} • ฟอนต์: ${escapeHtml(o.font)}</div>
+            <div><span class="text-slate-500">เลขพัสดุ:</span> ${o.trackingNo ? `<b class="text-emerald-700 select-all">${escapeHtml(o.carrier ? o.carrier + ': ' : '')}${escapeHtml(o.trackingNo)}</b>` : '<span class="text-slate-400">ยังไม่มีเลขพัสดุ</span>'}</div>
+          </div>
+
+          ${qcSection}
+        </div>
+      `;
+    }
+
+    async function confirmQc(orderId, approved) {
+      const o = orders.find(x => x.id === orderId);
+      if (!o) return;
+      if (approved) {
+        o.qcConfirmed = true;
+        o.qcFeedback = 'ยืนยันแบบเรียบร้อย ดำเนินการแพ็กจัดส่งได้เลยครับ';
+        saveOrders();
+        searchTrackOrder();
+        Swal.fire({ icon: 'success', title: 'ยืนยันรูป QC สำเร็จ!', text: 'ทางร้านได้รับคำยืนยันแล้วครับ', timer: 1800, showConfirmButton: false });
+      } else {
+        const { value: msg } = await Swal.fire({
+          title: 'แจ้งรายละเอียดที่ต้องการแก้ไข',
+          input: 'textarea',
+          inputPlaceholder: 'เช่น ขอเปลี่ยนตำแหน่งตัวอักษร หรือปรับสีด้ายครับ',
+          showCancelButton: true,
+          confirmButtonText: 'ส่งข้อความแจ้งร้าน',
+          cancelButtonText: 'ยกเลิก'
+        });
+        if (msg && msg.trim()) {
+          o.qcConfirmed = false;
+          o.qcFeedback = 'ขอแก้ไข: ' + msg.trim();
+          saveOrders();
+          searchTrackOrder();
+          Swal.fire({ icon: 'info', title: 'ส่งคำขอแก้ไขแล้ว', text: 'ทางร้านจะตรวจสอบและติดต่อกลับครับ' });
+        }
+      }
+    }
+
+    // ---------- OWNER AUTH & TABS ----------
+    function loginOwner() {
+      const pin = document.getElementById('ownerPinInput').value.trim();
+      if (pin === String(settings.pin || '1234')) {
+        ownerUnlocked = true;
+        document.getElementById('ownerPinInput').value = '';
+        document.getElementById('ownerLoginCard').classList.add('hidden');
+        document.getElementById('ownerApp').classList.remove('hidden');
+        renderOwnerCurrentTab();
+      } else {
+        Swal.fire({ icon: 'error', title: 'PIN ไม่ถูกต้อง', text: 'กรุณากรอกรหัส PIN เจ้าของร้านให้ถูกต้อง (ค่าเริ่มต้น: 1234)' });
+      }
+    }
+
+    function logoutOwner() {
+      ownerUnlocked = false;
+      document.getElementById('ownerApp').classList.add('hidden');
+      document.getElementById('ownerLoginCard').classList.remove('hidden');
+    }
+
+    function switchOwnerTab(tab) {
+      currentOwnerTab = tab;
+      document.querySelectorAll('.owner-tab').forEach(btn => {
+        const active = btn.dataset.otab === tab;
+        btn.className = `owner-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition ${active ? 'bg-navy-900 text-gold-300 shadow' : 'text-navy-900 hover:bg-cream-100'}`;
+      });
+      ['dashboard', 'orders', 'inventory', 'settings'].forEach(t => {
+        const cap = t.charAt(0).toUpperCase() + t.slice(1);
+        document.getElementById(`ownerTab${cap}`).classList.toggle('hidden', t !== tab);
+      });
+      renderOwnerCurrentTab();
+    }
+
+    function renderOwnerCurrentTab() {
+      if (currentOwnerTab === 'dashboard') renderDashboard();
+      if (currentOwnerTab === 'orders') renderOwnerOrders();
+      if (currentOwnerTab === 'inventory') renderInventory();
+      if (currentOwnerTab === 'settings') loadSettingsForm();
+    }
+
+    // ---------- OWNER DASHBOARD ----------
+    function renderDashboard() {
+      const totalRevenue = orders.reduce((acc, o) => acc + (Number(o.total) || 0), 0);
+      const totalQty = orders.reduce((acc, o) => acc + (Number(o.qty) || 0), 0);
+      const pendingCount = orders.filter(o => o.status < 5).length;
+      const waitingQcCount = orders.filter(o => o.status === 4 && !o.qcConfirmed).length;
+
+      document.getElementById('kpiGrid').innerHTML = `
+        <div class="glass-card rounded-3xl p-4 sm:p-5 border-l-4 border-l-gold-500">
+          <div class="text-xs text-slate-500 font-medium">ยอดขายสะสมรวม</div>
+          <div class="text-2xl sm:text-3xl font-bold text-navy-900 mt-1">${totalRevenue.toLocaleString()}฿</div>
+          <div class="text-[11px] text-emerald-700 mt-1">${orders.length} ออเดอร์</div>
+        </div>
+        <div class="glass-card rounded-3xl p-4 sm:p-5 border-l-4 border-l-blue-600">
+          <div class="text-xs text-slate-500 font-medium">จำนวนชิ้นทั้งหมด</div>
+          <div class="text-2xl sm:text-3xl font-bold text-navy-900 mt-1">${totalQty} ชิ้น</div>
+          <div class="text-[11px] text-slate-500 mt-1">เฉลี่ย ${settings.unitPrice}฿/ชิ้น</div>
+        </div>
+        <div class="glass-card rounded-3xl p-4 sm:p-5 border-l-4 border-l-amber-500">
+          <div class="text-xs text-slate-500 font-medium">กำลังดำเนินการ</div>
+          <div class="text-2xl sm:text-3xl font-bold text-amber-700 mt-1">${pendingCount} รายการ</div>
+          <div class="text-[11px] text-slate-500 mt-1">ยังไม่จัดส่ง</div>
+        </div>
+        <div class="glass-card rounded-3xl p-4 sm:p-5 border-l-4 border-l-purple-600">
+          <div class="text-xs text-slate-500 font-medium">รอลูกค้ายืนยันรูป QC</div>
+          <div class="text-2xl sm:text-3xl font-bold text-purple-700 mt-1">${waitingQcCount} รายการ</div>
+          <div class="text-[11px] text-slate-500 mt-1">ติดตามก่อนแพ็กส่ง</div>
+        </div>
+      `;
+
+      if (typeof Chart === 'undefined') return;
+
+      // Fabric counts
+      const fabCounts = {};
+      FABRICS.forEach(f => fabCounts[f.name] = 0);
+      orders.forEach(o => {
+        const f = getFabric(o.fabricId);
+        fabCounts[f.name] = (fabCounts[f.name] || 0) + (Number(o.qty) || 1);
+      });
+
+      const ctxF = document.getElementById('chartFabrics').getContext('2d');
+      if (fabricChartInstance) fabricChartInstance.destroy();
+      fabricChartInstance = new Chart(ctxF, {
+        type: 'bar',
+        data: {
+          labels: Object.keys(fabCounts),
+          datasets: [{
+            label: 'จำนวนชิ้น',
+            data: Object.values(fabCounts),
+            backgroundColor: FABRICS.map(f => f.swatch),
+            borderRadius: 8
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+        }
+      });
+
+      // Status counts
+      const statusCounts = [1, 2, 3, 4, 5].map(s => orders.filter(o => o.status === s).length);
+      const ctxS = document.getElementById('chartStatuses').getContext('2d');
+      if (statusChartInstance) statusChartInstance.destroy();
+      statusChartInstance = new Chart(ctxS, {
+        type: 'doughnut',
+        data: {
+          labels: [1, 2, 3, 4, 5].map(s => STATUS_META[s].short),
+          datasets: [{
+            data: statusCounts,
+            backgroundColor: [1, 2, 3, 4, 5].map(s => STATUS_META[s].dot),
+            borderWidth: 2,
+            borderColor: '#fff'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom', labels: { font: { family: 'Prompt' } } } }
+        }
+      });
+    }
+
+    // ---------- OWNER ORDERS MANAGEMENT ----------
+    function renderOwnerOrders() {
+      const q = (document.getElementById('ownerSearch').value || '').trim().toLowerCase();
+      const stFilter = document.getElementById('ownerStatusFilter').value;
+
+      const filtered = orders.filter(o => {
+        if (stFilter !== 'all' && String(o.status) !== stFilter) return false;
+        if (!q) return true;
+        return [o.id, o.customerName, o.phone, o.text, o.trackingNo].some(v => String(v || '').toLowerCase().includes(q));
+      });
+
+      const list = document.getElementById('ownerOrdersList');
+      if (filtered.length === 0) {
+        list.innerHTML = `<div class="glass-card rounded-2xl p-8 text-center text-slate-500 text-sm">ไม่พบรายการออเดอร์ตามเงื่อนไขที่ค้นหา</div>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map(o => {
+        const fab = getFabric(o.fabricId);
+        const hw = getHardware(o.hardwareId);
+        return `
+          <div class="glass-card rounded-2xl p-4 flex flex-col lg:flex-row lg:items-center gap-4 justify-between">
+            <div class="flex items-start gap-3 flex-1 min-w-0">
+              <div class="w-12 h-12 rounded-xl ${fab.css} border border-black/15 shrink-0 flex items-center justify-center shadow-inner" title="${escapeHtml(fab.name)}">
+                <span class="text-[10px] font-bold px-1 truncate" style="color:${o.threadColor}; text-shadow:0 1px 2px #000;">${escapeHtml(o.text.slice(0, 4))}</span>
+              </div>
+              <div class="min-w-0 flex-1 space-y-1">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <b class="text-navy-900">${escapeHtml(o.id)}</b>
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold border ${STATUS_META[o.status].color}">${STATUS_META[o.status].short}</span>
+                  ${o.qcConfirmed ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-600 text-white">ยืนยัน QC</span>' : ''}
+                  ${o.slipImg ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-100 text-blue-800">มีสลิป</span>' : ''}
+                </div>
+                <div class="text-sm font-semibold text-navy-900 truncate">ปัก: "${escapeHtml(o.text)}" • ${escapeHtml(fab.name)} • ${escapeHtml(hw.name)} (${o.qty} ชิ้น)</div>
+                <div class="text-xs text-slate-500">ลูกค้า: ${escapeHtml(o.customerName)} • โทร: ${escapeHtml(o.phone)} • ยอด: <b class="text-red-700">${o.total}฿</b></div>
+                ${o.trackingNo ? `<div class="text-[11px] text-emerald-700 font-semibold">📦 ${escapeHtml(o.carrier)} : ${escapeHtml(o.trackingNo)}</div>` : ''}
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <select onchange="quickUpdateStatus('${o.id}', Number(this.value))" class="px-2.5 py-1.5 rounded-xl border border-slate-300 text-xs bg-white font-semibold text-navy-900">
+                ${[1,2,3,4,5].map(s => `<option value="${s}" ${o.status === s ? 'selected' : ''}>${s}. ${STATUS_META[s].short}</option>`).join('')}
+              </select>
+              <button type="button" onclick="openOrderModal('${o.id}')" class="px-3 py-1.5 rounded-xl bg-navy-900 text-gold-300 text-xs font-semibold hover:bg-navy-800">จัดการ / QC</button>
+              <button type="button" onclick="printShippingLabel('${o.id}', 'a6')" class="px-2.5 py-1.5 rounded-xl border border-slate-300 bg-white text-navy-900 text-xs font-semibold hover:bg-cream-100" title="พิมพ์ใบปะหน้า A6">🏷️ A6</button>
+              <button type="button" onclick="printThermalSlip('${o.id}')" class="px-2.5 py-1.5 rounded-xl border border-slate-300 bg-white text-navy-900 text-xs font-semibold hover:bg-cream-100" title="พิมพ์ใบสั่งงาน 80mm">🧾 80mm</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function quickUpdateStatus(orderId, newStatus) {
+      const o = orders.find(x => x.id === orderId);
+      if (!o) return;
+      o.status = newStatus;
+      saveOrders();
+      renderOwnerOrders();
+    }
+
+    // ---------- ORDER DETAIL & QC MODAL ----------
+    function openOrderModal(orderId) {
+      const o = orders.find(x => x.id === orderId);
+      if (!o) return;
+      const fab = getFabric(o.fabricId);
+      const hw = getHardware(o.hardwareId);
+
+      document.getElementById('modalTitle').textContent = `จัดการออเดอร์ ${o.id}`;
+      document.getElementById('modalBody').innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm bg-cream-50 p-4 rounded-2xl border border-gold-500/25">
+          <div><span class="text-slate-500 text-xs block">ผู้รับ</span><b>${escapeHtml(o.customerName)}</b></div>
+          <div><span class="text-slate-500 text-xs block">เบอร์โทร</span><b class="select-all">${escapeHtml(o.phone)}</b></div>
+          <div class="sm:col-span-2"><span class="text-slate-500 text-xs block">ที่อยู่จัดส่ง</span>${escapeHtml(o.address)}</div>
+          <div><span class="text-slate-500 text-xs block">รายละเอียดการปัก</span><b>"${escapeHtml(o.text)}"</b> (${o.orientation === 'horizontal' ? 'แนวนอน' : 'แนวตั้ง'}) • ${escapeHtml(fab.name)} • ด้าย${escapeHtml(getThreadName(o.threadColor))} • ${escapeHtml(o.font)} • ${escapeHtml(hw.name)}</div>
+          <div><span class="text-slate-500 text-xs block">จำนวน / ยอดรวม</span>${o.qty} ชิ้น = <b class="text-red-700">${o.total}฿</b></div>
+          ${o.note ? `<div class="sm:col-span-2 text-amber-800 text-xs"><b>หมายเหตุลูกค้า:</b> ${escapeHtml(o.note)}</div>` : ''}
+        </div>
+
+        ${o.slipImg ? `
+          <div class="space-y-1">
+            <div class="text-xs font-bold text-navy-900">สลิปการโอนเงินของลูกค้า</div>
+            <img src="${o.slipImg}" alt="สลิปโอนเงิน" class="max-h-64 rounded-xl border shadow-sm" />
+          </div>
+        ` : `<div class="text-xs text-slate-400 italic">ลูกค้าไม่ได้แนบรูปสลิป</div>`}
+
+        <div class="border-t pt-4 space-y-3">
+          <div class="text-sm font-bold text-navy-900">📸 อัปโหลดรูป QC ส่งให้ลูกค้ายืนยัน</div>
+          <input type="file" accept="image/*" onchange="uploadQcPhoto(event, '${o.id}')" class="block w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-navy-900 file:text-gold-300 file:font-semibold" />
+          <div id="modalQcPreview">
+            ${o.qcImg ? `<img src="${o.qcImg}" alt="รูป QC" class="max-h-48 rounded-xl border border-gold-500/40 shadow-sm mt-2" />` : ''}
+          </div>
+          <input id="modalQcNote" type="text" value="${escapeHtml(o.qcNote || '')}" placeholder="หมายเหตุ QC เช่น ตรวจสอบตัวสะกดและอะไหล่สีรุ้งแล้วครับ" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+          ${o.qcFeedback ? `<div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900"><b>ตอบกลับจากลูกค้า:</b> ${escapeHtml(o.qcFeedback)}</div>` : ''}
+        </div>
+
+        <div class="border-t pt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-navy-900 mb-1">บริษัทขนส่ง</label>
+            <input id="modalCarrier" type="text" value="${escapeHtml(o.carrier || 'Flash Express')}" placeholder="Flash / Kerry / ไปรษณีย์ไทย" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-navy-900 mb-1">เลขพัสดุ (Tracking No.)</label>
+            <input id="modalTracking" type="text" value="${escapeHtml(o.trackingNo || '')}" placeholder="เช่น TH0123456789A" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+          </div>
+        </div>
+
+        <div class="flex flex-wrap justify-between gap-2 pt-3 border-t">
+          <button type="button" onclick="deleteOrder('${o.id}')" class="px-4 py-2 rounded-xl border border-red-300 text-red-700 text-xs font-semibold hover:bg-red-50">🗑️ ลบออเดอร์</button>
+          <div class="flex gap-2">
+            <button type="button" onclick="saveOrderModal('${o.id}')" class="px-5 py-2 rounded-xl bg-navy-900 text-gold-300 text-xs font-bold hover:bg-navy-800 shadow">💾 บันทึกการเปลี่ยนแปลง</button>
+          </div>
+        </div>
+      `;
+      document.getElementById('orderModal').classList.remove('hidden');
+    }
+
+    function closeOrderModal() {
+      document.getElementById('orderModal').classList.add('hidden');
+    }
+
+    async function uploadQcPhoto(event, orderId) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const o = orders.find(x => x.id === orderId);
+      if (!o) return;
+      try {
+        const dataUrl = await compressImageFile(file, 640, 0.7);
+        o.qcImg = dataUrl;
+        o.qcConfirmed = false;
+        if (o.status < 4) o.status = 4;
+        saveOrders();
+        document.getElementById('modalQcPreview').innerHTML = `<img src="${dataUrl}" alt="รูป QC" class="max-h-48 rounded-xl border border-gold-500/40 shadow-sm mt-2" />`;
+        renderOwnerOrders();
+        Swal.fire({ icon: 'success', title: 'อัปโหลดรูป QC แล้ว', text: 'สถานะถูกปรับเป็น "ส่งรูป QC รอลูกค้ายืนยัน" อัตโนมัติ', timer: 1800, showConfirmButton: false });
+      } catch (e) {
+        Swal.fire({ icon: 'error', title: 'อัปโหลดไม่สำเร็จ', text: e.message });
+      }
+    }
+
+    function saveOrderModal(orderId) {
+      const o = orders.find(x => x.id === orderId);
+      if (!o) return;
+      o.qcNote = document.getElementById('modalQcNote').value.trim();
+      o.carrier = document.getElementById('modalCarrier').value.trim();
+      o.trackingNo = document.getElementById('modalTracking').value.trim();
+      if (o.trackingNo && o.status < 5) o.status = 5;
+      saveOrders();
+      closeOrderModal();
+      renderOwnerOrders();
+      Swal.fire({ icon: 'success', title: 'บันทึกเรียบร้อย', timer: 1400, showConfirmButton: false });
+    }
+
+    async function deleteOrder(orderId) {
+      const res = await Swal.fire({
+        icon: 'warning',
+        title: `ลบออเดอร์ ${orderId}?`,
+        text: 'ไม่สามารถกู้คืนได้หากลบแล้ว',
+        showCancelButton: true,
+        confirmButtonColor: '#b91c1c',
+        confirmButtonText: 'ลบเลย',
+        cancelButtonText: 'ยกเลิก'
+      });
+      if (!res.isConfirmed) return;
+      orders = orders.filter(x => x.id !== orderId);
+      saveOrders();
+      closeOrderModal();
+      renderOwnerOrders();
+      renderDashboard();
+    }
+
+    // ---------- INVENTORY ----------
+    function renderInventory() {
+      document.getElementById('invFabricGrid').innerHTML = FABRICS.map(f => {
+        const on = !!stock.fabrics[f.id];
+        return `
+          <div class="rounded-2xl border p-3 flex items-center justify-between gap-3 ${on ? 'bg-white border-gold-500/35' : 'bg-slate-100 border-slate-300 opacity-75'}">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-10 h-10 rounded-xl ${f.css} border border-black/15 shrink-0"></div>
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-navy-900 truncate">${escapeHtml(f.name)}</div>
+                <div class="text-[10px] ${on ? 'text-emerald-700' : 'text-red-600'} font-semibold">${on ? 'พร้อมจำหน่าย' : 'หมดชั่วคราว'}</div>
+              </div>
+            </div>
+            <button type="button" onclick="toggleStock('fabrics','${f.id}')" class="px-3 py-1 rounded-full text-[11px] font-bold transition ${on ? 'bg-emerald-600 text-white' : 'bg-slate-400 text-white'}">
+              ${on ? 'เปิด' : 'ปิด'}
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('invHardwareGrid').innerHTML = HARDWARES.map(h => {
+        const on = !!stock.hardwares[h.id];
+        return `
+          <div class="rounded-2xl border p-3 flex items-center justify-between gap-3 ${on ? 'bg-white border-gold-500/35' : 'bg-slate-100 border-slate-300 opacity-75'}">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-9 h-9 rounded-full ${h.cls} border border-black/15 shrink-0"></div>
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-navy-900 truncate">${escapeHtml(h.name)}</div>
+                <div class="text-[10px] ${on ? 'text-emerald-700' : 'text-red-600'} font-semibold">${on ? 'พร้อมใช้งาน' : 'หมดชั่วคราว'}</div>
+              </div>
+            </div>
+            <button type="button" onclick="toggleStock('hardwares','${h.id}')" class="px-3 py-1 rounded-full text-[11px] font-bold transition ${on ? 'bg-emerald-600 text-white' : 'bg-slate-400 text-white'}">
+              ${on ? 'เปิด' : 'ปิด'}
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleStock(group, id) {
+      stock[group][id] = !stock[group][id];
+      saveStockStorage();
+      renderInventory();
+      renderCatalogGrids();
+    }
+
+    // ---------- SETTINGS, CSV, JSON ----------
+    function loadSettingsForm() {
+      document.getElementById('setShopName').value = settings.shopName || '';
+      document.getElementById('setUnitPrice').value = settings.unitPrice;
+      document.getElementById('setShippingFee').value = settings.shippingFee;
+      document.getElementById('setPhone').value = String(settings.phone || '');
+      document.getElementById('setPromptPay').value = String(settings.promptPay || '');
+      document.getElementById('setBankText').value = settings.bankText || '';
+      document.getElementById('setAccountName').value = settings.accountName || '';
+      document.getElementById('setPin').value = String(settings.pin || '1234');
+      document.getElementById('setShopAddress').value = settings.shopAddress || '';
+    }
+
+    function saveSettings() {
+      settings.shopName = document.getElementById('setShopName').value.trim() || DEFAULT_SETTINGS.shopName;
+      settings.unitPrice = Math.max(1, Number(document.getElementById('setUnitPrice').value) || 79);
+      settings.shippingFee = Math.max(0, Number(document.getElementById('setShippingFee').value) || 0);
+      settings.phone = document.getElementById('setPhone').value.trim();
+      settings.promptPay = document.getElementById('setPromptPay').value.trim();
+      settings.bankText = document.getElementById('setBankText').value.trim();
+      settings.accountName = document.getElementById('setAccountName').value.trim();
+      settings.pin = document.getElementById('setPin').value.trim() || '1234';
+      settings.shopAddress = document.getElementById('setShopAddress').value.trim();
+
+      saveSettingsStorage();
+      renderHeaderBranding();
+      renderLivePreview();
+      Swal.fire({ icon: 'success', title: 'บันทึกการตั้งค่าแล้ว', timer: 1400, showConfirmButton: false });
+    }
+
+    function exportOrdersCSV() {
+      const headers = [
+        'รหัสออเดอร์','วันที่สั่ง','ชื่อลูกค้า','เบอร์โทร','ที่อยู่จัดส่ง','ช่องทางติดต่อ',
+        'ข้อความปัก','ลายผ้า','ฟอนต์','แนวจัดวาง','สีด้าย','ขอบสาย','อะไหล่',
+        'จำนวน','ราคาต่อชิ้น','ค่าส่ง','ยอดรวม','สถานะ','ขนส่ง','เลขพัสดุ','ยืนยันQC','หมายเหตุ'
+      ];
+      const rows = orders.map(o => [
+        csvCell(o.id, true),
+        csvCell(formatThaiDateBE(o.createdAt)),
+        csvCell(o.customerName),
+        csvCell(o.phone, true), // force text so Excel keeps leading 0
+        csvCell(o.address),
+        csvCell(o.contact),
+        csvCell(o.text),
+        csvCell(getFabric(o.fabricId).name),
+        csvCell(o.font),
+        csvCell(o.orientation === 'horizontal' ? 'แนวนอน' : 'แนวตั้ง'),
+        csvCell(getThreadName(o.threadColor)),
+        csvCell(o.borderStyle),
+        csvCell(getHardware(o.hardwareId).name),
+        csvCell(o.qty),
+        csvCell(o.unitPrice),
+        csvCell(o.shippingFee),
+        csvCell(o.total),
+        csvCell(STATUS_META[o.status].label),
+        csvCell(o.carrier),
+        csvCell(o.trackingNo, true),
+        csvCell(o.qcConfirmed ? 'ยืนยันแล้ว' : 'ยังไม่ยืนยัน'),
+        csvCell(o.note)
+      ].join(','));
+
+      const bom = '\uFEFF';
+      const csv = bom + [headers.map(h => csvCell(h)).join(','), ...rows].join('\r\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `keychain_orders_${new Date().toISOString().slice(0,10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function backupJSON() {
+      const payload = JSON.stringify({ settings, stock, orders, exportedAt: new Date().toISOString() }, null, 2);
+      const blob = new Blob([payload], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `kritatch_keychain_backup_${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const data = JSON.parse(ev.target.result);
+          if (data.settings) settings = { ...DEFAULT_SETTINGS, ...data.settings };
+          if (data.stock) stock = data.stock;
+          if (Array.isArray(data.orders)) orders = data.orders;
+          saveSettingsStorage();
+          saveStockStorage();
+          saveOrders();
+          renderHeaderBranding();
+          renderOwnerCurrentTab();
+          Swal.fire({ icon: 'success', title: 'นำเข้าข้อมูลเรียบร้อย', timer: 1600, showConfirmButton: false });
+        } catch {
+          Swal.fire({ icon: 'error', title: 'ไฟล์ JSON ไม่ถูกต้อง' });
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    async function resetDemoData() {
+      const res = await Swal.fire({
+        icon: 'warning',
+        title: 'รีเซ็ตกลับเป็นข้อมูลตัวอย่าง?',
+        text: 'ออเดอร์ที่บันทึกเพิ่มไว้ในเครื่องนี้จะถูกล้างออก',
+        showCancelButton: true,
+        confirmButtonText: 'ยืนยันรีเซ็ต',
+        cancelButtonText: 'ยกเลิก'
+      });
+      if (!res.isConfirmed) return;
+      orders = getSeedOrders();
+      saveOrders();
+      renderOwnerCurrentTab();
+      Swal.fire({ icon: 'success', title: 'รีเซ็ตเรียบร้อย', timer: 1400, showConfirmButton: false });
+    }
+
+    // ---------- PRINT TEMPLATES (A6, 80mm, A4) ----------
+    function printShippingLabel(orderId) {
+      const o = orders.find(x => x.id === orderId);
+      if (!o) return;
+      const area = document.getElementById('printArea');
+      area.innerHTML = `
+        <div class="print-a6" style="font-family:'Prompt',sans-serif;">
+          <div style="display:flex; justify-content:space-between; border-bottom:2px solid #000; padding-bottom:6px; margin-bottom:10px;">
+            <div>
+              <div style="font-size:15px; font-weight:bold;">${escapeHtml(settings.shopName)}</div>
+              <div style="font-size:10px;">${escapeHtml(settings.shopAddress)}</div>
+              <div style="font-size:10px;">โทร: ${escapeHtml(settings.phone)}</div>
+            </div>
+            <div style="text-align:right; font-weight:bold; font-size:12px;">
+              ${escapeHtml(o.id)}<br/>
+              <span style="font-size:10px; font-weight:normal;">${escapeHtml(o.carrier || '')}</span>
+            </div>
+          </div>
+          <div style="border:1.5px solid #000; padding:10px; border-radius:6px; margin-bottom:10px;">
+            <div style="font-size:11px; font-weight:bold;">ผู้รับ (TO):</div>
+            <div style="font-size:16px; font-weight:bold; margin:4px 0;">${escapeHtml(o.customerName)}</div>
+            <div style="font-size:12px; line-height:1.45;">${escapeHtml(o.address)}</div>
+            <div style="font-size:14px; font-weight:bold; margin-top:6px;">โทร: ${escapeHtml(o.phone)}</div>
+          </div>
+          <div style="font-size:10px; display:flex; justify-content:space-between;">
+            <span>สินค้า: พวงกุญแจป้ายชื่อ (${escapeHtml(o.text)}) × ${o.qty}</span>
+            <span>ชำระแล้ว</span>
+          </div>
+        </div>
+      `;
+      window.print();
+    }
+
+    function printThermalSlip(orderId) {
+      const o = orders.find(x => x.id === orderId);
+      if (!o) return;
+      const fab = getFabric(o.fabricId);
+      const hw = getHardware(o.hardwareId);
+      const area = document.getElementById('printArea');
+      area.innerHTML = `
+        <div class="print-80mm" style="font-family:'Prompt',sans-serif; padding:4mm;">
+          <div style="text-align:center; border-bottom:1px dashed #000; padding-bottom:6px; margin-bottom:6px;">
+            <div style="font-size:14px; font-weight:bold;">${escapeHtml(settings.shopName)}</div>
+            <div style="font-size:10px;">ใบสั่งงาน / ใบรับออเดอร์ (80mm)</div>
+            <div style="font-size:11px; font-weight:bold; margin-top:3px;">${escapeHtml(o.id)}</div>
+            <div style="font-size:9px;">${formatThaiDateBE(o.createdAt)}</div>
+          </div>
+          <div style="border-bottom:1px dashed #000; padding-bottom:6px; margin-bottom:6px;">
+            <div><b>ข้อความปัก:</b> ${escapeHtml(o.text)}</div>
+            <div><b>แนวจัดวาง:</b> ${o.orientation === 'horizontal' ? 'แนวนอน' : 'แนวตั้ง'}</div>
+            <div><b>ลายผ้า:</b> ${escapeHtml(fab.name)}</div>
+            <div><b>ฟอนต์:</b> ${escapeHtml(o.font)} | ด้าย: ${escapeHtml(getThreadName(o.threadColor))}</div>
+            <div><b>ขอบ:</b> ${escapeHtml(o.borderStyle)} | อะไหล่: ${escapeHtml(hw.name)}</div>
+            ${o.note ? `<div><b>หมายเหตุ:</b> ${escapeHtml(o.note)}</div>` : ''}
+          </div>
+          <div style="border-bottom:1px dashed #000; padding-bottom:6px; margin-bottom:6px;">
+            <div style="display:flex; justify-content:space-between;"><span>พวงกุญแจ × ${o.qty}</span><span>${o.unitPrice * o.qty}฿</span></div>
+            <div style="display:flex; justify-content:space-between;"><span>ค่าจัดส่ง</span><span>${o.shippingFee}฿</span></div>
+            <div style="display:flex; justify-content:space-between; font-weight:bold; font-size:13px; margin-top:3px;"><span>รวมสุทธิ</span><span>${o.total}฿</span></div>
+          </div>
+          <div>
+            <div><b>ลูกค้า:</b> ${escapeHtml(o.customerName)}</div>
+            <div><b>โทร:</b> ${escapeHtml(o.phone)}</div>
+            <div style="font-size:9px; margin-top:4px; text-align:center;">ขอบคุณที่อุดหนุนครับ</div>
+          </div>
+        </div>
+      `;
+      window.print();
+    }
+
+    function printAllPendingJobs() {
+      const pending = orders.filter(o => o.status < 5);
+      if (pending.length === 0) {
+        return Swal.fire({ icon: 'info', title: 'ไม่มีงานค้างผลิต' });
+      }
+      const rows = pending.map((o, idx) => `
+        <tr>
+          <td style="border:1px solid #333; padding:5px; text-align:center;">${idx + 1}</td>
+          <td style="border:1px solid #333; padding:5px;"><b>${escapeHtml(o.id)}</b><br/><span style="font-size:10px;">${escapeHtml(o.customerName)}</span></td>
+          <td style="border:1px solid #333; padding:5px;"><b>${escapeHtml(o.text)}</b><br/><span style="font-size:10px;">${o.orientation === 'horizontal' ? 'แนวนอน' : 'แนวตั้ง'} • ${escapeHtml(o.font)}</span></td>
+          <td style="border:1px solid #333; padding:5px;">${escapeHtml(getFabric(o.fabricId).name)}</td>
+          <td style="border:1px solid #333; padding:5px;">ด้าย${escapeHtml(getThreadName(o.threadColor))}<br/>${escapeHtml(getHardware(o.hardwareId).name)}</td>
+          <td style="border:1px solid #333; padding:5px; text-align:center;"><b>${o.qty}</b></td>
+          <td style="border:1px solid #333; padding:5px; font-size:10px;">${escapeHtml(o.note || '-')}</td>
+          <td style="border:1px solid #333; padding:5px; text-align:center;">☐ QC</td>
+        </tr>
+      `).join('');
+
+      const area = document.getElementById('printArea');
+      area.innerHTML = `
+        <div class="print-a4" style="font-family:'Prompt',sans-serif;">
+          <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:10px;">
+            <div>
+              <h2 style="font-size:18px; margin:0;">ใบสรุปคิวงานผลิต — ${escapeHtml(settings.shopName)}</h2>
+              <div style="font-size:11px;">พิมพ์เมื่อ: ${formatThaiDateBE()}</div>
+            </div>
+            <div style="font-size:12px;">จำนวนรวม: <b>${pending.reduce((a,b)=>a+Number(b.qty||1),0)} ชิ้น</b> (${pending.length} ออเดอร์)</div>
+          </div>
+          <table style="width:100%; border-collapse:collapse; font-size:11px;">
+            <thead>
+              <tr style="background:#eee;">
+                <th style="border:1px solid #333; padding:5px;">#</th>
+                <th style="border:1px solid #333; padding:5px;">รหัส/ลูกค้า</th>
+                <th style="border:1px solid #333; padding:5px;">ข้อความปัก</th>
+                <th style="border:1px solid #333; padding:5px;">ลายผ้า</th>
+                <th style="border:1px solid #333; padding:5px;">สีด้าย/อะไหล่</th>
+                <th style="border:1px solid #333; padding:5px;">จำนวน</th>
+                <th style="border:1px solid #333; padding:5px;">หมายเหตุ</th>
+                <th style="border:1px solid #333; padding:5px;">ตรวจงาน</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+      `;
+      window.print();
+    }
+
+    // ---------- INIT ----------
+    function initApp() {
+      loadData();
+      renderHeaderBranding();
+      renderCatalogGrids();
+      renderLivePreview();
+      goStep(1);
+    }
+
+    document.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
